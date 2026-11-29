@@ -46,3 +46,9 @@
 .trail-actions > * { display: inline-grid; place-items: center; min-height: 44px; }
 .park-world #field-note, .park-world #park-map { border-color: var(--accent); background: var(--panel); }
 #park-map ol button { min-height: 44px; }
+.gate-hint { font: 600 .78rem/1.4 system-ui,sans-serif; letter-spacing:.05em; margin:.3rem auto .9rem; }
+.gate-hint span:last-child { display:none; }
+@media(pointer:coarse) {
+  .gate-hint span:first-child { display:none; }
+  .gate-hint span:last-child { display:inline; }
+}

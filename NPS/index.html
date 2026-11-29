@@ -22,6 +22,8 @@
       <nav class="menu-panel" aria-label="Visitor center">
         <a class="journal-action" href="journal.html">Browse journals</a>
         <button type="button" data-inspector>AI inspector</button>
+        <button id="camera-view" type="button" aria-pressed="false" hidden>Third-person view</button>
+        <a id="flat-trail" href="trail-2d.html">Explore in 2D</a>
         <div class="trail-controls" hidden>
           <label for="stop-select">Travel to a park</label>
           <select id="stop-select"></select>
@@ -35,7 +37,7 @@
             <button id="gate-reset">Entrance</button>
           </div>
           <div class="altitude" hidden><button data-lift="1">Fly higher</button><button data-lift="-1">Fly lower</button></div>
-          <p class="directions">WASD to move · Drag to look · Shift to run · F to fly · Enter to inspect a nearby sign.</p>
+          <p class="directions">WASD to move · Drag to look · Shift to run · F to fly · V to change view · Enter to inspect a nearby sign.</p>
           <p class="touch-directions">Drag on the left to walk and on the right to look. Tap a sign to inspect it.</p>
         </div>
         <a href="postcard.html">Postcards</a>
@@ -50,8 +52,9 @@
     <p class="trail-label">National Parks</p>
     <h1 aria-label="NPS"><span id="typed-title" aria-hidden="true">NPS</span></h1>
     <p class="arrival-sub">A Field Journal by Timorthy Do</p>
+    <p class="gate-hint"><span>Walk in with W or ↑</span><span>Drag up on the left to walk in</span></p>
     <div class="trail-actions">
-      <a id="enter-trail" href="blogs/MuirWoods.html">ENTER THE PARK</a>
+      <a id="enter-trail" href="trail-2d.html">ENTER THE PARK</a>
       <a href="journal.html">BROWSE JOURNALS</a>
     </div>
   </div>

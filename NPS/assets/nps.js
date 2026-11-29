@@ -2,6 +2,7 @@ import * as T from './vendor/three/three.module.js';
 import { buildLandscape, ground, stationX, stationZ } from './park-landscape.js';
 import { trailAudio } from './trail-audio.js';
 import { trailMap } from './trail-map.js';
+import { createTraveler } from './traveler/traveler.js';
 import { stops } from './trail-stops.js';
 
 const stage = document.querySelector('#terrain');
@@ -33,6 +34,25 @@ function start(renderer) {
   canvas.setAttribute('aria-label','Park explorer. WASD moves, arrows move and turn, F toggles flight. Space rises, C descends. Drag to look around.');
   stage.append(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+  const cameraButton=document.querySelector('#camera-view');
+  let ranger, thirdPerson=false, facing=Math.PI;
+  function switchCamera(){
+    if(!ranger){
+      ranger=createTraveler(T,wake,new URL('./traveler/portrait.webp',import.meta.url),true);
+      ranger.body.scale.setScalar(1);
+      ranger.glide(flying);
+      world.add(ranger.body);
+    }
+    thirdPerson=!thirdPerson;
+    ranger.body.visible=thirdPerson;
+    cameraButton.setAttribute('aria-pressed', String(thirdPerson));
+    cameraButton.textContent=thirdPerson?'Third-person view · on':'Third-person view';
+    toolsMenu.open=false;
+    canvas.focus({preventScroll:true});
+    wake();
+  }
+  cameraButton.hidden=false;
+  cameraButton.onclick=switchCamera;
   const keys=new Set();
   const gestures=new Map();
   const flightButton=document.querySelector('#flight');
@@ -101,6 +121,7 @@ function start(renderer) {
     document.querySelector('#trail-tools [data-inspector]').dataset.stop=stops[i].id;
     const stop=stops[i];
     document.body.dataset.habitat=stop.region;
+    document.querySelector('#flat-trail').href='trail-2d.html?park='+stop.id;
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.set('stop',stop.id);
     document.querySelector('#park-chat').href=chat.href;
@@ -139,6 +160,7 @@ function start(renderer) {
   mapDialog.addEventListener('close',()=>{canvas.focus({preventScroll:true});wake();});
   function setFlight(on) {
     flying=on;
+    ranger?.glide(on);
     altitude=on?Math.max(altitude,3):0;
     flightButton.setAttribute('aria-pressed',String(on));
     flightButton.textContent=on?'Land':'Fly';
@@ -154,10 +176,20 @@ function start(renderer) {
     if(!on){inspect.hidden=true;leaveLook();}
     stage.parentElement.classList.toggle('exploring',on);
   }
-  enter.onclick=event=>{
-    event.preventDefault();
-    setExploring(true);station(0);glide(0,1,0,1400);canvas.focus({preventScroll:true});
-  };
+  function walkIn(){
+    if(!entered){setExploring(true);station(0);}
+    canvas.focus({preventScroll:true});
+    wake();
+  }
+  enter.onclick=event=>{event.preventDefault();walkIn();};
+  window.addEventListener('keydown',event=>{
+    if(entered||toolsMenu.open||document.querySelector('dialog[open]'))return;
+    if(![document.body,canvas,enter].includes(event.target))return;
+    if(event.code==='KeyV'&&!event.repeat){event.preventDefault();switchCamera();return;}
+    if(event.code==='KeyW'||event.code==='ArrowUp'){
+      event.preventDefault();walkIn();keys.add(event.code);wake();
+    }
+  });
   select.onchange=()=>destination(Number(select.value));
   document.querySelector('#next-stop').onclick=()=>destination((active+1)%stops.length);
   flightButton.onclick=()=>{toolsMenu.open=false;travel=null;setFlight(!flying);canvas.focus({preventScroll:true});};
@@ -166,7 +198,8 @@ function start(renderer) {
     delete document.querySelector('#trail-tools [data-inspector]').dataset.stop;
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.delete('stop');document.querySelector('#park-chat').href=chat.href;
-    x=0;z=entranceZ;yaw=0;pitch=.055;
+    document.querySelector('#flat-trail').href='trail-2d.html';
+    x=0;z=entranceZ;yaw=0;facing=Math.PI;pitch=.055;
     delete document.body.dataset.habitat;
     setExploring(false);wake();enter.focus({preventScroll:true});
   };
@@ -188,7 +221,7 @@ function start(renderer) {
   }
   canvas.onpointerdown=e=>{
     if(toolsMenu.open){toolsMenu.open=false;return;}
-    if(!entered || freeLook)return;
+    if(freeLook||(!entered && e.pointerType!=='touch'))return;
     const move=e.pointerType==='touch' && e.clientX<canvas.getBoundingClientRect().left+canvas.clientWidth/2;
     gestures.set(e.pointerId,{move,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false});
     canvas.setPointerCapture(e.pointerId);
@@ -202,6 +235,10 @@ function start(renderer) {
     if(!drag)return;
     const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
     if(!drag.moved && Math.hypot(dx,dy)<5)return;
+    if(!entered){
+      if(!drag.move || dy>=-5)return;
+      walkIn();
+    }
     drag.moved=true;
     travel=null;
     if(drag.move){
@@ -221,7 +258,7 @@ function start(renderer) {
     const drag=gestures.get(e.pointerId);
     release(e);
     if(freeLook)readField(closeStop);
-    else if(drag && !drag.moved)tapSign(e);
+    else if(entered && drag && !drag.moved)tapSign(e);
   };
   canvas.onlostpointercapture=release;
   toolsMenu.addEventListener('keydown',e=>{
@@ -232,6 +269,9 @@ function start(renderer) {
   });
   const allowed=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE','KeyF','Space','KeyC','ShiftLeft','ShiftRight']);
   canvas.onkeydown=e=>{
+    if(entered && e.code==='KeyV'){
+      e.preventDefault();if(!e.repeat)switchCamera();return;
+    }
     if(entered && e.code==='Enter' && closeStop>=0){e.preventDefault();readField(closeStop);return;}
     if(!entered||!allowed.has(e.code))return;
     e.preventDefault();travel=null;keys.add(e.code);
@@ -255,6 +295,7 @@ function start(renderer) {
     if(flying)altitude=T.MathUtils.clamp(altitude+dt*11*(vertical+held('Space')-held('KeyC')),0,36);
     const distance=Math.hypot(x-oldX,z-oldZ);
     if(distance){
+      facing=Math.atan2(x-oldX,z-oldZ);
       station(nearest());
       if(!flying){
         stride+=distance*2.6;
@@ -266,7 +307,9 @@ function start(renderer) {
   function render(now){
     frame=0;
     const dt=Math.min(.09,(now-last)/1000);last=now;
+    const previousStride=stride;
     if(travel){
+      facing=travel.angle+Math.PI;
       const t=travel.duration?Math.min(1,(now-travel.start)/travel.duration):1;
       const ease=t*t*(3-2*t);
       x=T.MathUtils.lerp(travel.x,travel.toX,ease);z=T.MathUtils.lerp(travel.z,travel.toZ,ease);
@@ -274,9 +317,28 @@ function start(renderer) {
       pitch=T.MathUtils.lerp(travel.pitch,travel.lookPitch,ease);altitude=travel.altitude*(1-ease);
       if(t===1){travel=null;if(flying)setFlight(false);}
     }else if(entered)walk(dt);
+    const moving=previousStride!==stride;
     const bob=entered && !flying && !travel && !reduced.matches ? Math.sin(stride)*.022 : 0;
     camera.position.set(x,Math.max(ground(x,z),-.38)+1.78+altitude+bob,z);
     camera.rotation.set(pitch,yaw,0,'YXZ');
+    if(thirdPerson){
+      const feet=camera.position.y-1.78-bob;
+      ranger.body.position.set(x,feet,z);
+      ranger.body.rotation.y=facing;
+      if(flying)ranger.animateFlight(dt,side,forward,vertical,false,reduced.matches);
+      else ranger.stride(moving&&!reduced.matches?Math.sin(stride):0);
+      const targetY=feet+1.25;
+      const tilt=T.MathUtils.clamp(.22-pitch,-.48,.9);
+      let boom=.4;
+      for(let d=.6;d<=3.6;d+=.2){
+        const bx=x+Math.sin(yaw)*Math.cos(tilt)*d, bz=z+Math.cos(yaw)*Math.cos(tilt)*d;
+        const by=targetY+Math.sin(tilt)*d;
+        if(by<ground(bx,bz)+.22||!canStand(bx,bz,by-ground(bx,bz)))break;
+        boom=d;
+      }
+      camera.position.set(x+Math.sin(yaw)*Math.cos(tilt)*boom,targetY+Math.sin(tilt)*boom,z+Math.cos(yaw)*Math.cos(tilt)*boom);
+      camera.lookAt(x,targetY,z);
+    }
     const closest=nearest();
     audio.region(closest);
     const nextClose=entered && !travel && Math.hypot(x-stationX(closest),z-stationZ(closest),altitude)<14 ? closest : -1;
@@ -306,7 +368,8 @@ function start(renderer) {
   }).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;audio.visible(visible&&entered);if(visible)wake();else clearMotion();}).observe(stage);
   canvas.addEventListener('webglcontextlost',()=>{
-    visible=false;cancelAnimationFrame(frame);canvas.remove();setExploring(false);enter.onclick=null;
+    visible=false;cancelAnimationFrame(frame);
+    location.replace(document.querySelector('#flat-trail').href);
   });
   const requestedPark=new URL(location.href).searchParams.get('park');
   const requestedIndex=stops.findIndex(stop=>stop.id===requestedPark);
@@ -316,7 +379,8 @@ function start(renderer) {
 try { start(new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})); }
 catch(error){
   console.warn('Park trail unavailable',error);
+  const url=new URL('trail-2d.html',location.href);
   const parkId=new URL(location.href).searchParams.get('park');
-  const stop=stops.find(item=>item.id===parkId);
-  if(stop)location.replace('blogs/'+stop.id+'.html');
+  if(stops.some(stop=>stop.id===parkId))url.searchParams.set('park',parkId);
+  location.replace(url);
 }
