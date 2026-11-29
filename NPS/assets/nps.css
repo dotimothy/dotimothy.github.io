@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Marcellus&display=swap");
 
+@font-face {font-family:Trailhand;src:url("fonts/caveat.ttf") format("truetype");font-weight:600;font-display:swap;}
+
 :root {
   --pine: #0b1310;
   color-scheme: dark;
@@ -56,7 +58,6 @@ h3 { font-size: 1.55rem; }
 .story h2 { margin: 2rem 0 1rem; font-size: clamp(1.6rem, 3.2vw, 2.6rem); }
 .story p { max-width: 76ch; }
 .story figcaption { padding-top: .45rem; }
-.story #ratingStars h1 { font-size: clamp(1rem, 3vw, 2rem); }
 .game { background: linear-gradient(90deg,#0a2018c9,#0b1f1696), center / cover url("scenes/forest.webp"); }
 .game-panel { max-width: 52rem; min-height: 65vh; margin: clamp(1rem, 5vw, 5rem) auto; padding: clamp(1.4rem, 5vw, 4.5rem); background: var(--paper); border-radius: .3rem; }
 .game-panel p { line-height: 1.6; }
@@ -158,7 +159,6 @@ button, input, select, option, textarea { text-transform: inherit; }
 .story .sheet > div:not(.entry-cover), .story .map-link { max-width: 54rem; margin-inline: auto; }
 .story #thoughtContainer { scroll-margin-top: 2rem; }
 .story p.thoughts { line-height: 1.85; }
-.story #postcard img, .story #pledge img { width: auto; max-width: 100%; max-height: 35rem; }
 .entry-map { margin: 1.5rem auto; max-width: 54rem; }
 .entry-map summary { cursor: pointer; padding-block: .8rem; color: var(--accent); }
 .entry-map iframe { display: block; border: 0; width: 100%; height: min(24rem,55vh); }
@@ -185,3 +185,35 @@ button, input, select, option, textarea { text-transform: inherit; }
   .habitat-filters { gap: .2rem; }
   .habitat-filters button { padding-inline: .55rem; }
 }
+
+/* Use the entrance lettering on the destination pages and their field notes. */
+.collection-cover h1, .story .entry-cover #header, .game-panel h1, .flat-layout #flat-title {
+  font-family: Trailhand, Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: .98;
+}
+.story {
+  background: linear-gradient(180deg,transparent 0, var(--panel) 34rem),
+              linear-gradient(90deg,var(--panel) 8%,transparent 85%),
+              linear-gradient(#09120dc4,#09120ddb), var(--cover) center top / auto 34rem no-repeat, var(--panel);
+}
+.entry-cover figure img { background: #101612; }
+.cover-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font: 650 .81rem system-ui,sans-serif; letter-spacing: .05em; }
+.rating-stars { overflow-wrap:anywhere; }
+.journal-scans {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1.5rem;
+  max-width:54rem; margin:2.5rem auto; border-top:1px solid var(--line);
+}
+.story .journal-scans img { display:block; width:100%; height:clamp(15rem,27vw,23rem); object-fit:contain; background:#0b110e; }
+.reader-nav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; border-top:1px solid var(--line); padding-top:1rem; }
+.reader-nav a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-size:.9rem; }
+.postcard-viewer { width:min(58rem,96vw); max-height:94dvh; background:#101b1b; color:var(--ink); border:1px solid var(--line); padding:clamp(.75rem,2vw,1.4rem); }
+.postcard-viewer::backdrop { background:#050907e8; }
+.postcard-viewer header,.postcard-viewer nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.postcard-viewer h2 { font:600 clamp(1.65rem,4vw,2.7rem)/1 Trailhand,Georgia,serif; }
+.postcard-viewer img { display:block; width:100%; height:min(62dvh,36rem); object-fit:contain; margin:.8rem auto; background:#0a100d; }
+.postcard-viewer button,.postcard-viewer nav a { min-height:44px; padding:.55rem .8rem; font:600 .8rem/1.4 system-ui,sans-serif; color:var(--accent); border:1px solid var(--line); background:transparent; }
+.postcard-viewer nav a:not([hidden]) { display:inline-grid; place-items:center; }
+.game { min-height:100dvh; background:linear-gradient(90deg,#07100ccf,transparent),url("scenes/forest.webp") center/cover fixed; }
+.game-panel { min-height:auto; padding:clamp(1.3rem,4vw,3.6rem); border-top:3px solid var(--accent); box-shadow:0 1rem 4rem #080e0b65; }

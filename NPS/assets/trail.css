@@ -1,4 +1,3 @@
-@font-face {font-family:Trailhand;src:url("fonts/caveat.ttf") format("truetype");font-weight:600;font-display:swap;}
 .park-world {position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;color:#fff4d9;background:#101916 url("scenes/forest.webp") center/cover;}
 #terrain,#terrain canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
 #terrain {z-index:-2;} #terrain canvas {touch-action:none;cursor:grab;} #terrain canvas:active {cursor:grabbing;}
