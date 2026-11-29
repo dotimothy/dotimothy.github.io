@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#13271e">
-  <title>National Parks Field Journal · Timothy Do</title>
+  <title>NATIONAL PARKS FIELD JOURNAL · TIMOTHY DO</title>
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="assets/page-transitions.css">
   <link rel="stylesheet" href="assets/nps.css">
@@ -21,15 +21,23 @@
     <h1 aria-label="National Parks"><span id="typed-title" aria-hidden="true">National Parks</span></h1><p class="arrival-sub">A field journal by Timothy Do</p>
     <div class="trail-actions"><button id="enter-trail" type="button" hidden>Enter the park</button><a href="#journal">Browse journals</a></div>
   </div>
-  <div class="trail-guide" hidden>
-    <label class="trail-label" for="stop-select">Travel to a park</label><select id="stop-select"></select>
-    <p id="stop-caption" aria-live="polite"></p>
-    <div class="trail-actions"><a id="read-stop" href="blogs/MuirWoods.html">Read journal</a><button id="next-stop">Next stop</button></div>
-  </div>
+  <button id="inspect-stop" class="inspect-stop" aria-haspopup="dialog" hidden>Open field note</button>
   <div class="trail-controls" hidden>
-    <button id="open-map" aria-haspopup="dialog">Map</button><button id="flight" aria-pressed="false">Fly</button><details class="key-help"><summary>Controls</summary><p>WASD to move · Drag to look · Arrow keys to move or turn · Shift to run · F to fly or land · Space to rise · C to descend.</p></details><button id="gate-reset">Entrance</button>
+    <button id="open-map" aria-haspopup="dialog">Map</button>
+    <button id="flight" aria-pressed="false">Fly</button>
+    <details id="trail-tools"><summary>Trail tools</summary>
+      <div class="trail-guide">
+        <label for="stop-select">Travel to a park</label><select id="stop-select"></select>
+        <p id="stop-caption"></p>
+        <div class="tool-buttons"><button id="next-stop">Next stop</button><button id="sound" aria-pressed="false">Sound off</button><button id="look" hidden>Mouse look</button><button id="gate-reset">Entrance</button></div>
+        <small>WASD to move · Drag to look · Shift to run · F to fly · Space to rise · C to descend</small>
+      </div>
+    </details>
     <div class="altitude" hidden><button data-lift="1" aria-label="Fly higher">＋</button><button data-lift="-1" aria-label="Fly lower">−</button></div>
   </div>
+  <dialog id="field-note" aria-labelledby="field-title"><form method="dialog"><button>Back to trail</button></form>
+    <img id="field-photo" alt=""><div class="note-copy"><p class="kicker" id="field-label"></p><h2 id="field-title"></h2><p id="field-text"></p><a id="read-stop">Full journal</a></div>
+  </dialog>
   <div id="move-pad" hidden role="group" aria-label="Movement pad"><span></span></div>
   <dialog id="park-map" aria-labelledby="map-title"><header><h2 id="map-title">Trail map</h2><form method="dialog"><button>Close</button></form></header><div class="map-body"><canvas width="288" height="447" aria-label="Map of the eight journal stops and your current location"></canvas><div><p>Choose a stop to travel there.</p><ol></ol></div></div></dialog>
   <div class="trail-foot"><span><b aria-hidden="true">✦</b> National parks trail</span><span id="trail-hint">Visitor entrance</span></div>

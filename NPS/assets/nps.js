@@ -1,5 +1,6 @@
 import * as T from './vendor/three/three.module.js';
 import { buildLandscape, ground, stationX, stationZ } from './park-landscape.js';
+import { trailAudio } from './trail-audio.js';
 import { trailMap } from './trail-map.js';
 import { stops } from './trail-stops.js';
 
@@ -22,8 +23,10 @@ function start(renderer) {
   light.shadow.normalBias=.045;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  let shadowX=Infinity, shadowZ=Infinity;
   world.add(light,light.target);
-  const {markers,updateAtmosphere} = buildLandscape(world,wake);
+  const {markers,canStand,updateAtmosphere} = buildLandscape(world,wake);
   const camera = new T.PerspectiveCamera(62,1,.08,750);
   camera.rotation.order = 'YXZ';
   const canvas = renderer.domElement;
@@ -35,11 +38,59 @@ function start(renderer) {
   const pad=document.querySelector('#move-pad');
   const flightButton=document.querySelector('#flight');
   const controls=document.querySelector('.trail-controls');
-  const guide=document.querySelector('.trail-guide');
+  const toolsMenu=document.querySelector('#trail-tools');
+  const audio=trailAudio(document.querySelector('#sound'));
+  const inspect=document.querySelector('#inspect-stop');
+  const field=document.querySelector('#field-note');
+  const look=document.querySelector('#look');
+  let closeStop=-1;
+  let freeLook=false;
+  look.hidden=!matchMedia('(any-pointer: fine)').matches;
+  function mouseLook(on){
+    freeLook=on;
+    stage.parentElement.classList.toggle('mouse-look',on);
+    look.textContent=on?'Release mouse':'Mouse look';
+    look.setAttribute('aria-pressed',String(on));
+  }
+  look.onclick=async()=>{
+    toolsMenu.open=false;
+    canvas.focus({preventScroll:true});
+    if(freeLook){leaveLook();return;}
+    mouseLook(true);
+    // Browsers can decline cursor capture. Movement over the canvas still works.
+    try { await canvas.requestPointerLock?.(); } catch { canvas.focus({preventScroll:true}); }
+  };
+  document.addEventListener('pointerlockchange',()=>{
+    mouseLook(document.pointerLockElement===canvas);
+    clearMotion();
+  });
+  function leaveLook(){
+    mouseLook(false);
+    if(document.pointerLockElement===canvas)document.exitPointerLock();
+  }
+  window.addEventListener('keydown',e=>{if(e.key==='Escape' && freeLook)leaveLook();});
+  function readField(i){
+    if(i<0 || field.open)return;
+    leaveLook();
+    clearMotion();
+    travel=null;
+    const stop=stops[i];
+    document.querySelector('#field-photo').src='assets/scenes/'+stop.id+'.webp';
+    document.querySelector('#field-photo').alt='Timothy visiting '+stop.name;
+    document.querySelector('#field-title').textContent=stop.name;
+    document.querySelector('#field-label').textContent=stop.habitat+' / '+stop.label;
+    document.querySelector('#field-text').textContent=stop.note;
+    document.querySelector('#read-stop').href='blogs/'+stop.id+'.html';
+    field.showModal();
+  }
+  inspect.onclick=()=>readField(closeStop);
+  field.addEventListener('close',()=>{canvas.focus({preventScroll:true});wake();});
+
   let x=0, z=entranceZ, altitude=0, yaw=0, pitch=.055;
   let travel, active=-1, entered=false, flying=false, drag, vertical=0;
-  let side=0, forward=0, visible=true, frame=0, last=0;
-  const guidedZ=i=>stationZ(i)+8.5;
+  let stride=0, stepFromLast=0;
+  let tideTimer, side=0, forward=0, visible=true, frame=0, last=0;
+  const guidedZ=i=>stationZ(i)+(camera.aspect<.8?6.5:4.9);
   stops.forEach((stop,i)=>select.add(new Option(stop.name,i)));
 
   function station(i) {
@@ -62,21 +113,27 @@ function start(renderer) {
     });
     return closest;
   }
-  function glide(toX,toZ,angle,duration) {
-    travel={x,z,yaw,pitch,altitude,toX,toZ,angle,start:performance.now(),duration:reduced.matches?0:duration};
+  function glide(toX,toZ,angle,duration,lookPitch=.05) {
+    travel={x,z,yaw,pitch,altitude,toX,toZ,angle,lookPitch,start:performance.now(),duration:reduced.matches?0:duration};
     wake();
   }
   function destination(i) {
+    toolsMenu.open=false;
     station(i);
-    glide(stationX(i),guidedZ(i),0,1500);
+    const offset=camera.aspect<.8 ? .8 : 1.55;
+    const shore=i>=1 && i<=4;
+    const toX=stationX(i)+(shore?-offset:offset), toZ=guidedZ(i);
+    const heading=Math.atan2(toX-stationX(i),toZ-stationZ(i));
+    const elevation=ground(stationX(i),stationZ(i))+1.8 - (Math.max(ground(toX,toZ),-.38)+1.78);
+    glide(toX,toZ,heading,1500,Math.atan2(elevation,toZ-stationZ(i)));
     canvas.focus({preventScroll:true});
   }
   const mapDialog=document.querySelector('#park-map');
   const drawMap=trailMap(mapDialog,destination);
   document.querySelector('#open-map').onclick=()=>{
-    clearMotion();travel=null;drawMap(x,z,yaw);mapDialog.showModal();
+    leaveLook();toolsMenu.open=false;clearMotion();travel=null;drawMap(x,z,yaw);mapDialog.showModal();
   };
-  mapDialog.addEventListener('close',()=>canvas.focus({preventScroll:true}));
+  mapDialog.addEventListener('close',()=>{canvas.focus({preventScroll:true});wake();});
   function setFlight(on) {
     flying=on;
     altitude=on?Math.max(altitude,3):0;
@@ -88,7 +145,10 @@ function start(renderer) {
   function setExploring(on) {
     entered=on;
     document.querySelector('.arrival').hidden=on;
-    guide.hidden=controls.hidden=pad.hidden=!on;
+    controls.hidden=pad.hidden=!on;
+    toolsMenu.open=false;
+    audio.visible(on&&visible);
+    if(!on){inspect.hidden=true;leaveLook();}
     stage.parentElement.classList.toggle('exploring',on);
     hint.textContent=on?(matchMedia('(pointer: coarse)').matches?'Move with pad · Drag to look':'WASD move · Drag to look · Shift run · F fly'):'Visitor entrance';
   }
@@ -107,7 +167,7 @@ function start(renderer) {
   };
   function clearMotion(){keys.clear();side=forward=vertical=0;pad.firstElementChild.style.transform='';}
   window.addEventListener('blur',clearMotion);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMotion();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMotion();else wake();});
   for(const button of controls.querySelectorAll('[data-lift]')){
     button.onpointerdown=e=>{travel=null;button.setPointerCapture(e.pointerId);vertical=Number(button.dataset.lift);wake();};
     button.onlostpointercapture=()=>{vertical=0;};
@@ -124,10 +184,13 @@ function start(renderer) {
   pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steerPad(e);};
   pad.onlostpointercapture=()=>{side=forward=0;pad.firstElementChild.style.transform='';};
   canvas.onpointerdown=e=>{
-    if(!entered)return;
+    if(!entered || freeLook)return;
     drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
   };
   canvas.onpointermove=e=>{
+    if(freeLook){
+      travel=null;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch-e.movementY*.0025,-1.35,1.35);wake();return;
+    }
     if(!drag)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.abs(dx)+Math.abs(dy)>1){drag.moved=true;travel=null;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);wake();}
@@ -135,11 +198,12 @@ function start(renderer) {
   };
   const ray=new T.Raycaster();
   canvas.onpointerup=e=>{
+    if(freeLook){readField(closeStop);return;}
     if(drag && !drag.moved){
       const rect=canvas.getBoundingClientRect();
       ray.setFromCamera({x:(e.clientX-rect.left)/rect.width*2-1,y:1-(e.clientY-rect.top)/rect.height*2},camera);
       const hit=ray.intersectObjects(markers)[0];
-      if(hit && hit.distance<14)location.assign('blogs/'+stops[hit.object.userData.stop].id+'.html');
+      if(hit && hit.distance<14)readField(hit.object.userData.stop);
       else if(hit)destination(hit.object.userData.stop);
     }
     drag=null;
@@ -147,6 +211,7 @@ function start(renderer) {
   canvas.onlostpointercapture=()=>{drag=null;};
   const allowed=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE','KeyF','Space','KeyC','ShiftLeft','ShiftRight']);
   canvas.onkeydown=e=>{
+    if(entered && e.code==='Enter' && closeStop>=0){e.preventDefault();readField(closeStop);return;}
     if(!entered||!allowed.has(e.code))return;
     e.preventDefault();travel=null;keys.add(e.code);
     if(e.code==='KeyF'&&!e.repeat)setFlight(!flying);
@@ -161,10 +226,21 @@ function start(renderer) {
     const length=Math.max(1,Math.hypot(f,s));
     const step=dt*(flying?13:5.6)*(held('ShiftLeft','ShiftRight')?2.4:1)/length;
     yaw+=dt*1.8*(held('ArrowLeft','KeyQ')-held('ArrowRight','KeyE'));
-    x=T.MathUtils.clamp(x+step*(s*Math.cos(yaw)-f*Math.sin(yaw)),-65,65);
-    z=T.MathUtils.clamp(z-step*(f*Math.cos(yaw)+s*Math.sin(yaw)),-257,32);
+    const nextX=T.MathUtils.clamp(x+step*(s*Math.cos(yaw)-f*Math.sin(yaw)),-65,65);
+    const nextZ=T.MathUtils.clamp(z-step*(f*Math.cos(yaw)+s*Math.sin(yaw)),-257,32);
+    const oldX=x, oldZ=z;
+    if(canStand(nextX,z,altitude))x=nextX;
+    if(canStand(x,nextZ,altitude))z=nextZ;
     if(flying)altitude=T.MathUtils.clamp(altitude+dt*11*(vertical+held('Space')-held('KeyC')),0,36);
-    if(f||s)station(nearest());
+    const distance=Math.hypot(x-oldX,z-oldZ);
+    if(distance){
+      station(nearest());
+      if(!flying){
+        stride+=distance*2.6;
+        stepFromLast+=distance;
+        if(stepFromLast>1.7){stepFromLast%=1.7;audio.step();}
+      }
+    }
   }
   function render(now){
     frame=0;
@@ -174,22 +250,40 @@ function start(renderer) {
       const ease=t*t*(3-2*t);
       x=T.MathUtils.lerp(travel.x,travel.toX,ease);z=T.MathUtils.lerp(travel.z,travel.toZ,ease);
       yaw=travel.yaw+Math.atan2(Math.sin(travel.angle-travel.yaw),Math.cos(travel.angle-travel.yaw))*ease;
-      pitch=T.MathUtils.lerp(travel.pitch,.05,ease);altitude=travel.altitude*(1-ease);
+      pitch=T.MathUtils.lerp(travel.pitch,travel.lookPitch,ease);altitude=travel.altitude*(1-ease);
       if(t===1){travel=null;if(flying)setFlight(false);}
     }else if(entered)walk(dt);
-    camera.position.set(x,Math.max(ground(x,z),-.38)+1.78+altitude,z);
+    const bob=entered && !flying && !travel && !reduced.matches ? Math.sin(stride)*.022 : 0;
+    camera.position.set(x,Math.max(ground(x,z),-.38)+1.78+altitude+bob,z);
     camera.rotation.set(pitch,yaw,0,'YXZ');
-    updateAtmosphere(z);
-    light.target.position.set(x,0,z-15);light.position.set(x-38,56,z+7);
+    const closest=nearest();
+    audio.region(closest);
+    const nextClose=entered && !travel && Math.hypot(x-stationX(closest),z-stationZ(closest),altitude)<14 ? closest : -1;
+    if(closeStop!==nextClose){
+      closeStop=nextClose;
+      inspect.hidden=closeStop<0;
+      if(closeStop>=0)inspect.textContent=stops[closeStop].name+' · Field note';
+    }
+    updateAtmosphere(x,z,now/1000);
+    if(Math.hypot(x-shadowX,z-shadowZ)>4){
+      light.target.position.set(x,0,z-15);
+      light.position.set(x-38,56,z+7);
+      shadowX=x;shadowZ=z;
+      renderer.shadowMap.needsUpdate=true;
+    }
     renderer.render(world,camera);
     if(travel||keys.size||side||forward||vertical)wake();
+    else if(entered && z < -32 && z > -139 && !reduced.matches && !field.open && !mapDialog.open && !document.hidden) {
+      clearTimeout(tideTimer);
+      tideTimer=setTimeout(wake,120);
+    }
   }
   function wake(){if(visible&&!frame)frame=requestAnimationFrame(render);}
   new ResizeObserver(()=>{
     const {width,height}=stage.getBoundingClientRect();
     renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();wake();
   }).observe(stage);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else clearMotion();}).observe(stage);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;audio.visible(visible&&entered);if(visible)wake();else clearMotion();}).observe(stage);
   canvas.addEventListener('webglcontextlost',()=>{
     visible=false;cancelAnimationFrame(frame);canvas.remove();setExploring(false);enter.hidden=true;
     hint.textContent='Field journal available below';

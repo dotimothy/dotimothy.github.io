@@ -1,4 +1,5 @@
 import * as T from './vendor/three/three.module.js';
+import { wayside } from './wayside.js';
 import { redwoodBough } from './redwood-bough.js';
 import { stops } from './trail-stops.js';
 
@@ -9,8 +10,10 @@ const noise = (x,z) => Math.sin(x * .31 + z * .17) * Math.cos(z * .21 - x * .09)
 const water = (x,z) => x > 12 + 4 * Math.sin(z * .09) && z < -32 && z > -139;
 export function ground(x,z) {
   const side = Math.min(1, Math.max(0,(Math.abs(x-center(z))-3)/12));
-  if (water(x,z)) return -1.1;
-  return .24*Math.sin(z*.081) + side*(1.2 + 1.1*noise(x,z) + .8*Math.cos(z*.17));
+  const bank = T.MathUtils.smoothstep(x - 12 - 4 * Math.sin(z * .09), -3, 4)
+    * T.MathUtils.smoothstep(-z, 30, 39) * T.MathUtils.smoothstep(z, -144, -132);
+  const elevation = .24*Math.sin(z*.081) + side*(1.2 + 1.1*noise(x,z) + .8*Math.cos(z*.17));
+  return T.MathUtils.lerp(elevation, -1.25, bank);
 }
 
 export function buildLandscape(scene, invalidate) {
@@ -28,6 +31,8 @@ export function buildLandscape(scene, invalidate) {
   const timber = surface('weathered_planks');
   const forestFloor = surface('forest_floor');
   const dirt = surface('brown_mud_dry');
+  const gravel = surface('sandy_gravel');
+  const stone = surface('rock_face_03');
   const color = new T.Color();
   const material = new T.MeshLambertMaterial({vertexColors:true, flatShading:true, side:T.DoubleSide});
   function facets(rows,cols,point,tint,map) {
@@ -55,36 +60,80 @@ export function buildLandscape(scene, invalidate) {
       vec3 sky=mix(vec3(.19,.25,.29),vec3(.025,.06,.11),pow(h,.65));
       float sun=distance(n,normalize(vec3(.47,.28,-1.)));
       sky+=vec3(.30,.17,.04)*exp(-sun*6.);
-      sky=mix(sky,vec3(.88,.89,.76),1.-smoothstep(.064,.067,sun));
+      sky=mix(sky,vec3(.88,.89,.76),1.-smoothstep(.014,.015,sun));
       gl_FragColor=vec4(sky,1.);}`
   }));
   scene.add(sky);
-  // Folded ridges surround the valley. Higher facets catch snow near the peaks.
-  for(let layer=0;layer<3;layer++) {
-    const peaks=Array.from({length:83},(_,i)=>18+14*Math.sin(i*.59+layer)+11*Math.sin(i*1.37)+random()*16+layer*12);
-    facets(4,82,(r,c)=>[(c-41)*8+Math.sin(c+r)*3, -6+peaks[c]*r/4,-270-layer*26-r*9+Math.sin(c*.9)*8],
-      (x,y)=>y>48+layer*5 ? '#eee4c9' : ['#607b78','#839a98','#a4aeb1'][layer]);
+  // Both terrain strips meet at the same vertices along the desert boundary.
+  function terrain(start,rows,map,tint) {
+    facets(rows,96,(r,c)=>{
+      const z=start-r*1.5, x=(c-48)*1.5;
+      return [x,ground(x,z)-.02,z];
+    },()=>tint,map);
   }
-  facets(102,48,(r,c)=>{const z=35-r*3;const x=(c-24)*3;return [x,ground(x,z)-.02,z];},
-    (x,y,z)=>z < -180 ? '#fed7b1' : water(x,z) ? '#697c73' : '#d2d6b2',forestFloor);
+  terrain(35,146,forestFloor,'#d2d6b2');
+  terrain(-184,58,gravel,'#e6c7a2');
   facets(155,2,(r,c)=>{const z=35-r*2;return [center(z)+(c-1)*(2.5+.35*Math.sin(z*.43)),ground(center(z),z)+.09,z];},()=> '#e1c7ae',dirt);
-  const pond=new T.Mesh(new T.PlaneGeometry(140,108),new T.MeshPhongMaterial({color:0x599e9c,shininess:75}));
+  const tide=new T.ShaderMaterial({
+    uniforms:{time:{value:0}},
+    vertexShader:`varying vec3 shore; void main(){
+      shore=(modelMatrix*vec4(position,1.)).xyz;
+      gl_Position=projectionMatrix*viewMatrix*vec4(shore,1.);
+    }`,
+    fragmentShader:`varying vec3 shore; uniform float time; void main(){
+      vec2 p=shore.xz;
+      float bend=sin(p.y*.37+p.x*.13);
+      float phase=p.x*3.2+p.y*.56+bend-time*1.5;
+      float fine=sin(p.x*7.+p.y*.94+time*.8);
+      float ripple=sin(phase)*.5+.5;
+      float distanceToBank=p.x-12.-4.*sin(p.y*.09);
+      float shallows=1.-smoothstep(-1.,6.,distanceToBank);
+      vec3 base=mix(vec3(.038,.105,.145),vec3(.085,.17,.175),shallows);
+      base+=vec3(.11,.14,.16)*pow(ripple,12.)*(.4+.3*fine);
+      base+=vec3(.12,.13,.12)*shallows*pow(ripple,4.);
+      gl_FragColor=vec4(base,1.);
+    }`
+  });
+  const pond=new T.Mesh(new T.PlaneGeometry(140,118),tide);
   pond.rotation.x=-Math.PI/2; pond.position.set(64,-.40,-85);scene.add(pond);
 
-  const panorama = loader.load(new URL('./terrain/misty_pines.webp', import.meta.url).href, invalidate);
-  panorama.colorSpace = T.SRGBColorSpace;
-  const backdrop = new T.Mesh(new T.SphereGeometry(480,56,32),new T.MeshBasicMaterial({
-    map:panorama, side:T.BackSide, fog:false, transparent:true, depthWrite:false
-  }));
-  backdrop.rotation.y=2.4;
-  backdrop.material.color.set('#6d8090');
-  backdrop.renderOrder=-1;
-  scene.add(backdrop);
+  // Panoramas supply the distant landscape. Nearby exhibits and terrain remain navigable.
+  const sphere=new T.SphereGeometry(450,48,24);
+  function horizon(name, rotation, order) {
+    const material=new T.MeshBasicMaterial({
+      side:T.BackSide, fog:false, transparent:true, depthWrite:false, color:0x8a97a6
+    });
+    const dome=new T.Mesh(sphere,material);
+    dome.rotation.y=rotation;
+    dome.renderOrder=order;
+    dome.visible=false;
+    scene.add(dome);
+    return {name,dome,material};
+  }
+  const woods=horizon('misty_pines',2.4,-3);
+  const coast=horizon('secluded_beach',1.1,-2);
+  const desert=horizon('goegap',.2,-1);
+  function blend(layer,opacity,x,z) {
+    if(opacity>0 && !layer.material.map){
+      layer.material.map=surface(layer.name);
+      layer.material.needsUpdate=true;
+    }
+    layer.dome.visible=opacity>0 && Boolean(layer.material.map?.image);
+    layer.material.opacity=opacity;
+    layer.dome.position.set(x,0,z);
+  }
   const shapes={
-    trunk:new T.CylinderGeometry(.74,1,1,8), crown:new T.ConeGeometry(1,1,13,2),
+    trunk:new T.CylinderGeometry(.74,1,1,8), masonry:new T.CylinderGeometry(.78,1,1,24), crown:new T.ConeGeometry(1,1,13,2),
     rock:new T.IcosahedronGeometry(1,0), bough:new T.IcosahedronGeometry(1,0),
     needles:new T.PlaneGeometry(1,1), beam:new T.BoxGeometry(1,1,1)
   };
+  const blade=new T.BufferGeometry();
+  blade.setAttribute('position',new T.Float32BufferAttribute([
+    -1,-.5,0, 1,-.5,0, .55,.5,.1,
+    0,-.5,-1, 0,-.5,1, .55,.5,.1
+  ],3));
+  blade.computeVertexNormals();
+  shapes.blade=blade;
   const foliage=shapes.crown.attributes.position;
   for(let i=0;i<foliage.count;i++){
     const x=foliage.getX(i),z=foliage.getZ(i),h=foliage.getY(i);
@@ -93,6 +142,7 @@ export function buildLandscape(scene, invalidate) {
     foliage.setXYZ(i,x*ripple,h+(h<.4?.09*Math.cos(6*angle):0),z*ripple);
   }
   shapes.crown.computeVertexNormals();
+  const obstacles=[];
   const batches = new Map(), dummy=new T.Object3D();
   function put(shape,x,y,z,w,h,d,paint,rx=0,ry=0,rz=0){
     dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
@@ -103,6 +153,7 @@ export function buildLandscape(scene, invalidate) {
     const y=ground(x,z);
     const height=h*1.9;
     const radius=height*.031;
+    obstacles.push({x,z,radius:radius*1.18,height});
     put('trunk',x,y+height/2,z,radius,height,radius,'#c4a58c',0,random()*6);
     put('trunk',x,y+1.6,z,radius*1.3,3.3,radius*1.3,'#baa087');
     for(let j=0;j<21;j++) {
@@ -115,7 +166,7 @@ export function buildLandscape(scene, invalidate) {
   }
   for(let i=0;i<2350;i++){
     const z=30-random()*278, x=(random()-.5)*137, dist=Math.abs(x-center(z));
-    if(stops.some((_,i)=>Math.hypot(x-stationX(i),z-stationZ(i))<5)) continue;
+    if(stops.some((_,i)=>Math.abs(x-stationX(i))<7 && z>stationZ(i)-4 && z<stationZ(i)+9)) continue;
     if(dist<5.6 || water(x,z) || (z>2 && z<26 && Math.abs(x)<9)) continue;
     const y=ground(x,z);
     if(i%4===0) put('rock',x,y,z,1+random()*2,1+random()*1.5,1+random()*2,z < -180?'#ac7855':'#949384',0,random()*5);
@@ -137,17 +188,12 @@ export function buildLandscape(scene, invalidate) {
     const dry=z < -175;
     for(let j=0;j<3;j++){
       const h=.18+random()*.44;
-      put('crown',x+j*.09,y+h*.43,z,.045,h,.045,dry?'#ae915e':'#63834e',0,0,(j-1)*.35);
+      put('blade',x+j*.09,y+h*.43,z,.045,h,.045,dry?'#ae915e':'#63834e',0,0,(j-1)*.35);
     }
     if(!dry && i%5===0){
       const paint=i%3===0?'#bc99c4':'#edbd50';
       for(let j=0;j<3;j++)put('bough',x+j*.09,y+.36+j*.035,z,.09,.075,.08,paint);
     }
-  }
-  // A narrow margin of sand and streaks of reflected sky mark the water's edge.
-  for(let i=0;i<380;i++){
-    const z=-35-random()*100, x=18+random()*40;
-    if(water(x,z))put('beam',x,-.375,z,.5+random()*2,.012,.055,'#acd5bf');
   }
   // Silhouettes beyond the trail markers echo landmarks in the journal.
   for (let i=0;i<7;i++) {
@@ -156,9 +202,17 @@ export function buildLandscape(scene, invalidate) {
   }
   const headland=stationZ(3)-4;
   put('rock',23,0,headland,7,2.8,6,'#a29b79');
-  put('trunk',23,5,headland,1.25,6.6,1.25,'#faf0ce');
-  put('trunk',23,8.35,headland,1.4,.35,1.4,'#34504a');
-  put('trunk',23,9.15,headland,.92,1.4,.92,'#ddb676');
+  put('masonry',23,5,headland,1.25,6.6,1.25,'#faf0ce');
+  for(let level=0;level<3;level++){
+    put('beam',23,3.8+level*1.6,headland+1.12-level*.08,.25,.43,.08,'#313e41');
+  }
+  put('masonry',23,8.35,headland,1.4,.35,1.4,'#34504a');
+  const beacon=new T.Mesh(new T.CylinderGeometry(.78,.78,1.25,16),new T.MeshBasicMaterial({color:0xffe8ad}));
+  beacon.position.set(23,9.08,headland);scene.add(beacon);
+  for(let n=0;n<8;n++){
+    const angle=n*Math.PI/4;
+    put('beam',23+Math.cos(angle)*.82,9.08,headland+Math.sin(angle)*.82,.08,1.35,.08,'#394244');
+  }
   put('crown',23,10.3,headland,1.5,1.2,1.5,'#68513c');
   const harbor=stationZ(4)+6;
   put('rock',26,.25,harbor,6.3,1.3,2,'#414f4a');
@@ -173,6 +227,7 @@ export function buildLandscape(scene, invalidate) {
   }
   // Weathered gateway, stone footings and diagonal timber braces.
   for(const x of [-5.6,5.6]){
+    obstacles.push({x,z:6,radius:.7,height:7.5});
     put('rock',x,.6,6,1.35,1.25,1.2,'#827e69');
     put('trunk',x,4,6,.48,7.6,.48,'#765038');
     put('beam',x*.82,5.95,6,.34,2.9,.42,'#9c7048',0,0,-Math.sign(x)*.75);
@@ -188,8 +243,8 @@ export function buildLandscape(scene, invalidate) {
     }
     c.strokeStyle='#ddc086';c.lineWidth=4;c.strokeRect(16,12,992,h-24);
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffe7af';
-    c.font='bold '+Math.round(h*.34)+'px Georgia';c.fillText(lines[0],512,h*.43,930);
-    c.font='600 '+Math.round(h*.15)+'px sans-serif';c.fillText(lines[1],512,h*.76,920);
+    c.font='bold '+Math.round(h*.34)+'px Georgia';c.fillText(lines[0].toUpperCase(),512,h*.43,930);
+    c.font='600 '+Math.round(h*.15)+'px sans-serif';c.fillText(lines[1].toUpperCase(),512,h*.76,920);
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     const panel=new T.Mesh(new T.BoxGeometry(width,height,.32),new T.MeshLambertMaterial({color:'#65472e'}));
     panel.position.set(x,y,z);scene.add(panel);
@@ -211,36 +266,49 @@ export function buildLandscape(scene, invalidate) {
   }
   const markers=stops.map((stop,i)=>{
     const z=stationZ(i),x=stationX(i),y=ground(x,z);
-    put('trunk',x,y+1.15,z,.15,2.4,.15,'#745038');
-    lantern(x+1.55,y+5.55,z);
-    const face=sign([stop.name,stop.label.toUpperCase()],3.6,1.2,x,y+2.15,z);
-    // Each physical exhibit carries the original trip photograph, behind a wooden frame.
-    const width=3.6,height=2.35;
-    const picture=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({color:0xffffff}));
-    picture.material.map=loader.load(new URL('./scenes/'+stop.id+'.webp',import.meta.url).href,texture=>{
-      const ratio=texture.image.width/texture.image.height;
-      if(ratio>width/height)texture.repeat.x=width/height/ratio;
-      else texture.repeat.y=ratio/(width/height);
-      texture.offset.set((1-texture.repeat.x)/2,(1-texture.repeat.y)/2);
-      invalidate();
-    });
-    picture.material.map.colorSpace=T.SRGBColorSpace;
-    picture.position.set(x,y+3.95,z+.18);
-    put('beam',x,y+3.95,z,width+.18,height+.18,.25,'#ac8c68');
-    for(const dx of [-1.48,1.48]) put('trunk',x+dx,y+1.4,z-.1,.13,2.9,.13,'#b99674');
-    scene.add(picture);picture.userData.stop=i;
-    face.userData.stop=i;return [face,picture];
+    const page=wayside(scene,stop,x,y,z,invalidate);
+    page.userData.stop=i;
+    for(const dx of [-1,1]){
+      const base=ground(x+dx,z)-.12;
+      const top=y+1.29;
+      put('beam',x+dx,(base+top)/2,z,.14,top-base,.14,'#b49a7c');
+    }
+    put('trunk',x-1.85,y+.85,z,.16,1.7,.16,'#bc9f74');
+    lantern(x-1.85,y+1.98,z);
+    return page;
   });
   for(const [shape,items] of batches){
     const surfaceMaterial=shape==='needles' ? redwoodBough(random) : new T.MeshLambertMaterial({
-      flatShading:shape==='rock',map:shape==='trunk'?bark:shape==='beam'?timber:null
+      flatShading:shape==='rock',map:shape==='rock'?stone:shape==='trunk'?bark:shape==='beam'?timber:null
     });
-    const mesh=new T.InstancedMesh(shapes[shape],surfaceMaterial,items.length);
-    mesh.castShadow=shape!=='needles';mesh.receiveShadow=true;
-    items.forEach(([matrix,paint],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.set(paint));});scene.add(mesh);
+    // Short batches let the frustum cull the forest behind the player.
+    const cells=new Map();
+    for(const item of items) {
+      const matrix=item[0].elements;
+      const key=Math.floor(matrix[12]/32)+','+Math.floor(matrix[14]/36);
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key).push(item);
+    }
+    for(const cell of cells.values()){
+      const mesh=new T.InstancedMesh(shapes[shape],surfaceMaterial,cell.length);
+      mesh.castShadow=!['needles','blade'].includes(shape);
+      mesh.receiveShadow=true;
+      cell.forEach(([matrix,paint],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.set(paint));});
+      scene.add(mesh);
+    }
   }
-  return {markers:markers.flat(),updateAtmosphere(z) {
-    backdrop.material.opacity=T.MathUtils.smoothstep(z,-68,-27);
-    backdrop.visible=backdrop.material.opacity>0;
-  }};
+  return {
+    markers:markers.flat(),
+    canStand(x,z,altitude) {
+      return !obstacles.some(p=>altitude<p.height && Math.abs(x-p.x)<p.radius+.32 && Math.hypot(x-p.x,z-p.z)<p.radius+.32);
+    },
+    updateAtmosphere(x,z,time) {
+      tide.uniforms.time.value=time;
+      const clearing=1-T.MathUtils.smoothstep(z,-56,-29);
+      const inland=1-T.MathUtils.smoothstep(z,-185,-142);
+      blend(woods,1-clearing,x,z);
+      blend(coast,clearing*(1-inland),x,z);
+      blend(desert,inland,x,z);
+    }
+  };
 }

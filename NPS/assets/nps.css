@@ -3,6 +3,7 @@
 :root {
   --pine: #0b1310;
   color-scheme: dark;
+  text-transform: uppercase;
   --ink: #edece3;
   --paper: #101613;
   --gold: #e8c88d;
@@ -87,3 +88,5 @@ h3 { font-size: 1.55rem; }
   .grid { grid-template-columns: 1fr; }
   .foot { flex-wrap: wrap; gap: 1rem; }
 }
+
+button, input, select, option, textarea { text-transform: inherit; }

@@ -45,7 +45,7 @@ function displayRules() {
   rules += "2. If a NPS Unit has Two Words or more, then it's corresponding Alpha Code is the First Two Letters of the First Two Words. (Ex: Golden Gate -> GOGA)\n\n";
   rules += "3. If the Alpha Code doesn't follow convention, it usually has to do with the historical significance of the park. (noted when played).\n\n";
   rules += `Guess in Under ${maxTries} Tries to Get a Point. Special Cases get 2 Points. Good Luck!`;
-  alert(rules);
+  alert(rules.toUpperCase());
 }
 
 function generatePark() {
@@ -81,7 +81,7 @@ function showAnswer() {
 function correct() {
   playSound(ding);
   let correctCode = gameData[randIndex]["Park Code"];
-  alert(`Correct! The Correct Code is ${correctCode}.`);
+  alert(`Correct! The Correct Code is ${correctCode}.`.toUpperCase());
   showAnswer();
   numPoints += 1;
   updatePoints();
@@ -89,14 +89,14 @@ function correct() {
 
 function incorrect() {
   playSound(sizzle);
-  alert("Incorrect. Try Again.");
+  alert("Incorrect. Try Again.".toUpperCase());
   
 }
 
 function failure() {
   playSound(sizzle);
   let correctCode = gameData[randIndex]["Park Code"];
-  alert(`All Guesses are Out. The Correct Code is ${correctCode}`);
+  alert(`All Guesses are Out. The Correct Code is ${correctCode}`.toUpperCase());
   showAnswer();
   
 }
@@ -111,7 +111,7 @@ function verifyPark() {
   else if(parkGuess.length == 0)
   {
     playSound(sizzle);
-    alert("Nothing Entered. Try Again.");
+    alert("Nothing Entered. Try Again.".toUpperCase());
   }
   else {
     tries = tries - 1;
