@@ -4,10 +4,13 @@ const fullTitle = title.textContent;
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   title.textContent = '';
   title.classList.add('typing');
-  const started = performance.now();
+  let nextLetterAt = 0;
+  let count = 0;
   function type(now) {
-    const count = Math.floor((now - started) / 95);
-    title.textContent = fullTitle.slice(0, count);
+    if (now >= nextLetterAt) {
+      title.textContent = fullTitle.slice(0, ++count);
+      nextLetterAt = now + 95;
+    }
     if (count < fullTitle.length) requestAnimationFrame(type);
     else title.classList.remove('typing');
   }
