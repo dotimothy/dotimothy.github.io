@@ -6,7 +6,6 @@ import { stops } from './trail-stops.js';
 
 const stage = document.querySelector('#terrain');
 const enter = document.querySelector('#enter-trail');
-const hint = document.querySelector('#trail-hint');
 const select = document.querySelector('#stop-select');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const entranceZ = 23;
@@ -35,7 +34,7 @@ function start(renderer) {
   stage.append(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
   const keys=new Set();
-  const pad=document.querySelector('#move-pad');
+  const gestures=new Map();
   const flightButton=document.querySelector('#flight');
   const controls=document.querySelector('.trail-controls');
   const toolsMenu=document.querySelector('#trail-tools');
@@ -72,6 +71,7 @@ function start(renderer) {
   function readField(i){
     if(i<0 || field.open)return;
     leaveLook();
+    toolsMenu.open=false;
     clearMotion();
     travel=null;
     const stop=stops[i];
@@ -81,13 +81,14 @@ function start(renderer) {
     document.querySelector('#field-label').textContent=stop.habitat+' / '+stop.label;
     document.querySelector('#field-text').textContent=stop.note;
     document.querySelector('#read-stop').href='blogs/'+stop.id+'.html';
+    document.querySelector('#field-note [data-inspector]').dataset.stop=stop.id;
     field.showModal();
   }
   inspect.onclick=()=>readField(closeStop);
   field.addEventListener('close',()=>{canvas.focus({preventScroll:true});wake();});
 
   let x=0, z=entranceZ, altitude=0, yaw=0, pitch=.055;
-  let travel, active=-1, entered=false, flying=false, drag, vertical=0;
+  let travel, active=-1, entered=false, flying=false, vertical=0;
   let stride=0, stepFromLast=0;
   let tideTimer, side=0, forward=0, visible=true, frame=0, last=0;
   const guidedZ=i=>stationZ(i)+(camera.aspect<.8?6.5:4.9);
@@ -97,6 +98,7 @@ function start(renderer) {
     if(i===active) return;
     active=i;
     select.value=String(i);
+    document.querySelector('#trail-tools [data-inspector]').dataset.stop=stops[i].id;
     const stop=stops[i];
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.set('stop',stop.id);
@@ -145,27 +147,27 @@ function start(renderer) {
   function setExploring(on) {
     entered=on;
     document.querySelector('.arrival').hidden=on;
-    controls.hidden=pad.hidden=!on;
+    controls.hidden=!on;
     toolsMenu.open=false;
     audio.visible(on&&visible);
     if(!on){inspect.hidden=true;leaveLook();}
     stage.parentElement.classList.toggle('exploring',on);
-    hint.textContent=on?(matchMedia('(pointer: coarse)').matches?'Move with pad · Drag to look':'WASD move · Drag to look · Shift run · F fly'):'Visitor entrance';
   }
   enter.onclick=()=>{
     setExploring(true);station(0);glide(0,1,0,1400);canvas.focus({preventScroll:true});
   };
   select.onchange=()=>destination(Number(select.value));
   document.querySelector('#next-stop').onclick=()=>destination((active+1)%stops.length);
-  flightButton.onclick=()=>{travel=null;setFlight(!flying);canvas.focus({preventScroll:true});};
+  flightButton.onclick=()=>{toolsMenu.open=false;travel=null;setFlight(!flying);canvas.focus({preventScroll:true});};
   document.querySelector('#gate-reset').onclick=()=>{
     travel=null;setFlight(false);active=-1;
+    delete document.querySelector('#trail-tools [data-inspector]').dataset.stop;
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.delete('stop');document.querySelector('#park-chat').href=chat.href;
     x=0;z=entranceZ;yaw=0;pitch=.055;
     setExploring(false);wake();enter.focus({preventScroll:true});
   };
-  function clearMotion(){keys.clear();side=forward=vertical=0;pad.firstElementChild.style.transform='';}
+  function clearMotion(){keys.clear();gestures.clear();side=forward=vertical=0;}
   window.addEventListener('blur',clearMotion);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMotion();else wake();});
   for(const button of controls.querySelectorAll('[data-lift]')){
@@ -173,42 +175,58 @@ function start(renderer) {
     button.onlostpointercapture=()=>{vertical=0;};
     button.onclick=e=>{if(!e.detail){altitude=T.MathUtils.clamp(altitude+Number(button.dataset.lift)*2,0,36);wake();}};
   }
-  function steerPad(e){
-    const rect=pad.getBoundingClientRect(),radius=rect.width/2;
-    const dx=(e.clientX-rect.left-radius)/radius,dy=(e.clientY-rect.top-radius)/radius;
-    const mag=Math.max(1,Math.hypot(dx,dy));side=dx/mag;forward=-dy/mag;
-    pad.firstElementChild.style.transform='translate('+side*24+'px,'+(-forward*24)+'px)';
-    travel=null;wake();
+  const ray=new T.Raycaster();
+  function tapSign(e) {
+    const rect=canvas.getBoundingClientRect();
+    ray.setFromCamera({x:(e.clientX-rect.left)/rect.width*2-1,y:1-(e.clientY-rect.top)/rect.height*2},camera);
+    const hit=ray.intersectObjects(markers)[0];
+    if(hit && hit.distance<14)readField(hit.object.userData.stop);
+    else if(hit)destination(hit.object.userData.stop);
   }
-  pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steerPad(e);};
-  pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steerPad(e);};
-  pad.onlostpointercapture=()=>{side=forward=0;pad.firstElementChild.style.transform='';};
   canvas.onpointerdown=e=>{
+    if(toolsMenu.open){toolsMenu.open=false;return;}
     if(!entered || freeLook)return;
-    drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
+    const move=e.pointerType==='touch' && e.clientX<canvas.getBoundingClientRect().left+canvas.clientWidth/2;
+    gestures.set(e.pointerId,{move,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false});
+    canvas.setPointerCapture(e.pointerId);
+    canvas.focus({preventScroll:true});
   };
   canvas.onpointermove=e=>{
     if(freeLook){
       travel=null;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch-e.movementY*.0025,-1.35,1.35);wake();return;
     }
+    const drag=gestures.get(e.pointerId);
     if(!drag)return;
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(Math.abs(dx)+Math.abs(dy)>1){drag.moved=true;travel=null;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);wake();}
-    drag.x=e.clientX;drag.y=e.clientY;
-  };
-  const ray=new T.Raycaster();
-  canvas.onpointerup=e=>{
-    if(freeLook){readField(closeStop);return;}
-    if(drag && !drag.moved){
-      const rect=canvas.getBoundingClientRect();
-      ray.setFromCamera({x:(e.clientX-rect.left)/rect.width*2-1,y:1-(e.clientY-rect.top)/rect.height*2},camera);
-      const hit=ray.intersectObjects(markers)[0];
-      if(hit && hit.distance<14)readField(hit.object.userData.stop);
-      else if(hit)destination(hit.object.userData.stop);
+    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(!drag.moved && Math.hypot(dx,dy)<5)return;
+    drag.moved=true;
+    travel=null;
+    if(drag.move){
+      const scale=Math.max(46,Math.hypot(dx,dy));
+      side=dx/scale;forward=-dy/scale;
+    }else{
+      yaw-=(e.clientX-drag.x)*.004;
+      pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-1.35,1.35);
     }
-    drag=null;
+    drag.x=e.clientX;drag.y=e.clientY;wake();
   };
-  canvas.onlostpointercapture=()=>{drag=null;};
+  function release(e){
+    if(gestures.get(e.pointerId)?.move){side=forward=0;}
+    gestures.delete(e.pointerId);
+  }
+  canvas.onpointerup=e=>{
+    const drag=gestures.get(e.pointerId);
+    release(e);
+    if(freeLook)readField(closeStop);
+    else if(drag && !drag.moved)tapSign(e);
+  };
+  canvas.onlostpointercapture=release;
+  toolsMenu.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){toolsMenu.open=false;toolsMenu.querySelector('summary').focus();}
+  });
+  window.addEventListener('nps-inspecting',()=>{
+    leaveLook();clearMotion();travel=null;toolsMenu.open=false;
+  });
   const allowed=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE','KeyF','Space','KeyC','ShiftLeft','ShiftRight']);
   canvas.onkeydown=e=>{
     if(entered && e.code==='Enter' && closeStop>=0){e.preventDefault();readField(closeStop);return;}
@@ -286,9 +304,8 @@ function start(renderer) {
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;audio.visible(visible&&entered);if(visible)wake();else clearMotion();}).observe(stage);
   canvas.addEventListener('webglcontextlost',()=>{
     visible=false;cancelAnimationFrame(frame);canvas.remove();setExploring(false);enter.hidden=true;
-    hint.textContent='Field journal available below';
   });
   enter.hidden=false;wake();
 }
 try { start(new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})); }
-catch(error){hint.textContent='Field journal available below';console.warn('Park trail unavailable',error);}
+catch(error){console.warn('Park trail unavailable',error);}

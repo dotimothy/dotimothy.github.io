@@ -1,3 +1,4 @@
+if(location.hash==='#journal')location.replace('journal.html');
 const title = document.querySelector('#typed-title');
 const fullTitle = title.textContent;
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

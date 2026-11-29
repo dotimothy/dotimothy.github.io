@@ -1,112 +1,36 @@
-.park-world { position:relative; isolation:isolate; overflow:hidden; height:100svh; min-height:35rem; color:#fff4d9; background:#263d32 url("scenes/forest.webp") center/cover; }
-#terrain, #terrain canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
-#terrain { z-index:-2; }
-#terrain canvas { touch-action:none; cursor:grab; }
-#terrain canvas:active { cursor:grabbing; }
-.park-world::after { content:""; position:absolute; pointer-events:none; inset:0; z-index:-1; background:linear-gradient(180deg,#10241e85,transparent 18%,transparent 55%,#102015c9); }
-.trail-top,.trail-foot { position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.15rem clamp(1rem,4vw,4rem); }
-.trail-top { top:0; background:linear-gradient(#102b26b3,transparent); }
-.trail-brand { display:flex; gap:.65rem; align-items:center; font:1.25rem var(--display); }
-.trail-brand span { border:1px solid #f1d595; border-radius:50%; padding:.1rem .32rem; color:#f1d595; }
-.trail-top a { text-decoration:none; text-shadow:0 1px 4px #13251a; }
-.trail-top nav { display:flex; gap:1.35rem; font-weight:600; }
-.trail-top a:hover,.trail-actions a:hover { text-decoration:underline; }
-.arrival { position:absolute; bottom:11%; width:100%; text-align:center; text-shadow:0 2px 14px #10241b; }
-.trail-label,.trail-foot { font:600 .78rem/1.5 Barlow,system-ui,sans-serif; text-transform:uppercase; letter-spacing:.16em; }
-.trail-label { margin:0 0 .4rem; color:#fff0bb; }
-.arrival h1 { font:normal clamp(3.8rem,7.5vw,7.6rem)/.98 var(--display); letter-spacing:-.06em; }
-.arrival-sub { margin:.6rem 0 1.25rem; font:italic 1.25rem Georgia,serif; }
-.trail-actions { display:flex; gap:.65rem; flex-wrap:wrap; justify-content:center; }
-.trail-actions :is(a,button),.trail-controls button { background:#192d25ed; color:#fff4d9; padding:.72rem 1.1rem; border:1px solid #e4d1a18c; border-radius:.25rem; font:600 1rem Barlow,system-ui,sans-serif; text-decoration:none; cursor:pointer; }
-.trail-actions :first-child { background:#f2dca3; color:#273223; border-color:#f2dca3; }
-.trail-foot { bottom:0; border-top:1px solid #fff5; background:#13291fcf; }
-.trail-foot b { color:#f0d58e; }
-.trail-guide,.trail-controls { position:absolute; bottom:5rem; }
-.trail-guide { left:clamp(1rem,4vw,4rem); padding:1rem 1.25rem; border:1px solid #e1cc9670; border-radius:.4rem; background:#172e24ef; max-width:calc(100% - 2rem); }
-.trail-guide select { display:block; max-width:100%; background:#1b3227; color:#fff4d9; font:1.6rem var(--display); border:0; padding:.3rem .15rem; }
-.trail-guide p { margin:.3rem 0 .7rem; }
-.trail-controls { right:clamp(1rem,4vw,4rem); display:flex; gap:.25rem; }
-.trail-controls[hidden],.park-world [hidden] { display:none; }
-@media(max-width:650px) {
-  .trail-top { align-items:start; } .trail-top nav { display:grid; grid-template-columns:auto auto; gap:.4rem .9rem; font-size:.88rem; }
-  .trail-foot { font-size:.68rem; letter-spacing:.08em; padding:.8rem 1rem; }
-  .trail-guide { bottom:3rem; padding:.65rem .8rem; } .trail-controls { bottom:auto; top:5.7rem; flex-direction:column; }
-  .trail-controls button { font-size:.85rem; padding:.6rem; } .trail-guide select { font-size:1.25rem; }
-}
-
-@font-face { font-family:Trailhand; src:url("fonts/caveat.ttf") format("truetype"); font-weight:600; font-display:swap; }
-.park-world { background-color:#080f13; }
-.park-world::after { background:linear-gradient(180deg,#030810a3,transparent 19%,transparent 48%,#02070cc7),radial-gradient(ellipse at center,transparent 24%,#01060b77 100%); }
-.trail-top { align-items:flex-start; }
-.trail-top nav { display:flex; gap:.5rem; align-items:flex-start; }
-.trail-top nav>a,.trail-top summary,.trail-controls summary { cursor:pointer; list-style:none; border-radius:2rem; padding:.55rem .95rem; font:500 .83rem system-ui,sans-serif; background:#071013db; border:1px solid #bfcac94f; }
-summary::-webkit-details-marker {display:none;}
-.trail-top details,.key-help { position:relative; }
-.trail-top details div,.key-help p { position:absolute; z-index:3; right:0; margin:.5rem 0 0; min-width:10rem; padding:.65rem; background:#081113f5; border:1px solid #a5b9ad55; border-radius:.4rem; }
-.trail-top details a { display:block; padding:.55rem; }
-.trail-top { z-index:3; }
-.arrival { bottom:7.5%; }
-.arrival h1 { min-height:1.08em; font:600 clamp(4.8rem,9.6vw,9rem)/1.05 Trailhand,cursive; transform:rotate(-4deg); letter-spacing:-.045em; color:#fcf9ec; }
-.typing::after { content:''; display:inline-block; height:.62em; width:2px; background:#e1e7d4; margin-left:.07em; }
-.arrival-sub { font:600 clamp(1.3rem,2vw,1.95rem) Trailhand,cursive; color:#ddd8cb; margin:.25rem 0 1rem; }
-.arrival .trail-actions { flex-direction:column; align-items:center; gap:.5rem; }
-.arrival .trail-actions>* { background:#060d10dc; color:#fcf9ec; border:1px solid #d2e2d07a; border-radius:0; font:600 .8rem system-ui,sans-serif; letter-spacing:.13em; }
-.arrival #enter-trail { padding:.85rem 2.6rem; border-color:#a1d9d6; box-shadow:0 0 24px #7bcbcd1f; }
-.arrival .trail-actions a { padding:.55rem 1.35rem; font-size:.72rem; }
-.trail-foot { background:#060f13d1; }
-.trail-guide { background:#071015e8; border-color:#a3b9af69; }
-.trail-guide select { background:#0b1719; }
-.trail-controls { align-items:center; } .key-help p { bottom:100%; width:min(16rem,75vw); font-size:.9rem; line-height:1.55; }
-.altitude { display:flex; } .altitude[hidden] { display:none; }
-#move-pad { display:none; width:5.8rem; height:5.8rem; touch-action:none; border-radius:50%; border:1px solid #fbffed75; background:#061117a6; align-items:center; justify-content:center; }
-#move-pad span { pointer-events:none; width:2.6rem;height:2.6rem;border-radius:50%; background:#f4f1de47; border:1px solid #fcffe2a8; }
-@media(pointer:coarse),(max-width:650px){
- #move-pad:not([hidden]) { position:absolute;display:flex;bottom:3.4rem;left:1rem; }
- .trail-guide { top:4.7rem; bottom:auto; max-width:calc(100% - 6.7rem); }
- .trail-guide .trail-actions {justify-content:flex-start;}
- .trail-guide .trail-actions>* {font-size:.85rem;padding:.5rem .65rem;}
- .trail-controls {right:.75rem; top:4.7rem;}
-}
-#park-map { width:min(40rem,95vw); max-height:90svh; padding:1.3rem; border:1px solid #82948a; border-radius:.35rem; color:#f3efe3; background:#101b1c; }
-#park-map::backdrop {background:#01080cbb;}
-#park-map header,.map-body { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+@font-face {font-family:Trailhand;src:url("fonts/caveat.ttf") format("truetype");font-weight:600;font-display:swap;}
+.park-world {position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;color:#fff4d9;background:#101916 url("scenes/forest.webp") center/cover;}
+#terrain,#terrain canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
+#terrain {z-index:-2;} #terrain canvas {touch-action:none;cursor:grab;} #terrain canvas:active {cursor:grabbing;}
+.park-world::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(0deg,#0210109e,transparent 50%),radial-gradient(ellipse,transparent 30%,#02080c65);}
+.park-world.exploring::after {background:radial-gradient(ellipse,transparent 55%,#02080c32);}
+.park-world [hidden] {display:none!important;}
+.trail-top {position:absolute;z-index:3;right:max(1rem,env(safe-area-inset-right));top:max(1rem,env(safe-area-inset-top));}
+#trail-tools summary,.park-world button,.trail-actions a {font:600 .82rem system-ui,sans-serif;letter-spacing:.055em;color:#f5f2de;background:#101c1df0;border:1px solid #b9c3ac77;border-radius:.3rem;padding:.62rem .86rem;text-transform:uppercase;}
+#trail-tools summary {list-style:none;cursor:pointer;width:fit-content;margin-left:auto;border-radius:2rem;}
+#trail-tools summary::-webkit-details-marker {display:none;}
+.menu-panel {margin-top:.55rem;display:grid;width:min(20rem,calc(100vw - 2rem));max-height:calc(100dvh - 5rem);overflow:auto;background:#091416f7;border:1px solid #607369;padding:.85rem;border-radius:.4rem;gap:.3rem;}
+.menu-panel a {padding:.4rem .55rem;text-decoration:none;} .menu-panel a:hover {text-decoration:underline;}
+.trail-controls {padding-bottom:.7rem;margin-bottom:.4rem;border-bottom:1px solid #53685b;}
+.trail-controls label {display:block;font-size:.78rem;margin-bottom:.35rem;}
+.trail-controls select {width:100%;font:inherit;color:inherit;background:#182722;padding:.45rem;}
+.tool-buttons,.altitude {display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0;}
+.trail-controls p {font-size:.8rem;line-height:1.5;}.touch-directions {display:none;}
+@media(pointer:coarse){.directions {display:none;}.touch-directions {display:block;}}
+.arrival {position:absolute;bottom:10%;width:100%;text-align:center;text-shadow:0 2px 14px #10241b;pointer-events:none;}
+.arrival h1 {font:600 clamp(5rem,10vw,9rem)/1 Trailhand,cursive;letter-spacing:-.04em;transform:rotate(-4deg);min-height:1em;}
+.trail-label {font-size:.82rem;letter-spacing:.22em;margin:0;}
+.arrival-sub {font:600 clamp(1.2rem,2vw,1.9rem) Trailhand,cursive;margin:.3rem 0 1rem;}
+.typing::after {content:'';display:inline-block;width:2px;height:.65em;background:currentColor;}
+.trail-actions {display:grid;justify-items:center;gap:.5rem;}
+.trail-actions>* {pointer-events:auto;} .trail-actions a {text-decoration:none;font-size:.73rem;} #enter-trail {padding:.8rem 2.5rem;border-color:#a1d9d6;}
+#field-note,#park-map {max-width:94vw;max-height:89dvh;color:#f1efda;background:#101c1b;border:1px solid #879a89;}
+#field-note::backdrop,#park-map::backdrop {background:#01090bc4;}
+#field-note {width:43rem;padding:0;} #field-note form {position:absolute;right:.7rem;top:.7rem;}
+#field-photo {display:block;width:100%;height:min(42vh,20rem);object-fit:contain;background:#0b1312;}
+.note-copy {padding:1.2rem 1.6rem;} .note-copy p {line-height:1.6;} .note-copy button {margin-left:.5rem;}
+#park-map {width:40rem;border-radius:.4rem;} #park-map header,.map-body {display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;}
 #park-map header {margin-bottom:.8rem;} #park-map h2 {font-size:2rem;}
-.map-body canvas { width:45%; height:auto; border:1px solid #687970; }
-.map-body>div {flex:1;}
-.map-body ol {padding-left:1.65rem;} .map-body li {padding:.12rem 0;}
-#park-map button {background:#172425;color:#fff4d9;border:1px solid #536661;border-radius:.2rem;padding:.36rem .55rem;}
-
-.arrival h1 { font-size:clamp(3rem,9vw,8rem); }
-.trail-brand {white-space:nowrap;}
-.park-world.exploring .trail-foot {display:none;}
-.trail-controls {bottom:max(1rem,env(safe-area-inset-bottom));top:auto;right:1rem;flex-direction:row;align-items:center;}
-.trail-controls>button,.trail-controls summary,.tool-buttons button,.inspect-stop,#field-note button {
-  border-radius:.35rem;border:1px solid #b3c5b56a;background:#0c171aeb;color:#eeeede;
-  padding:.7rem .9rem;font:600 .78rem system-ui,sans-serif;letter-spacing:.065em;text-transform:uppercase;
-}
-.trail-controls summary {padding:.72rem .9rem;}
-#trail-tools {position:relative;}
-#trail-tools .trail-guide {position:absolute;left:auto;top:auto;right:0;bottom:calc(100% + .65rem);width:min(20rem,85vw);max-width:none;}
-.trail-guide label,.trail-guide small {display:block;font-size:.74rem;letter-spacing:.06em;line-height:1.5;}
-.trail-guide small {margin-top:.7rem;color:#c1cec5;}
-.tool-buttons {display:flex;gap:.4rem;flex-wrap:wrap;}
-.inspect-stop {position:absolute;bottom:1rem;left:var(--edge);cursor:pointer;background:#1e332cf2;border-color:#e6d7a4;color:#fff0c5;}
-#field-note {max-width:min(43rem,94vw);max-height:88svh;padding:0;border:1px solid #81917f;background:#101b19;color:#f3f0dc;}
-#field-note::backdrop {background:#02080bc4;}
-#field-note form {position:absolute;right:.7rem;top:.7rem;}
-#field-photo {display:block;width:100%;height:min(42vh,20rem);object-fit:contain;background:#0a1212;}
-.note-copy {padding:1.2rem 1.6rem 1.65rem;}
-.note-copy h2 {font-size:clamp(1.7rem,4vw,2.8rem);}
-.note-copy p:not(.kicker) {line-height:1.6;}
-.mouse-look::before {content:'';position:absolute;left:50%;top:50%;width:.32rem;height:.32rem;border-radius:50%;background:#fff9;pointer-events:none;}
-@media(max-width:650px),(pointer:coarse) {
- .trail-guide small {display:none;}
- #move-pad:not([hidden]) {bottom:1rem;width:4.8rem;height:4.8rem;}
- .trail-controls {right:.65rem;bottom:1rem;gap:.2rem;}
- .trail-controls>button,.trail-controls summary {font-size:.7rem;padding:.62rem .65rem;}
- .inspect-stop {bottom:5rem;left:auto;right:.65rem;max-width:65vw;font-size:.73rem;}
- .trail-controls .altitude {position:absolute;bottom:calc(100% + .4rem);left:0;}
- .trail-controls:has(.altitude:not([hidden])) .altitude {bottom:6.4rem;}
- .trail-brand {font-size:1rem;gap:.35rem;}
- .trail-top nav>a,.trail-top summary {font-size:.72rem;padding:.48rem .6rem;white-space:nowrap;}
-}
+.map-body canvas {width:45%;height:auto;} .map-body>div {flex:1;} .map-body ol {padding-left:1.6rem;} .map-body li {margin:.2rem 0;} .map-body button {padding:.35rem .5rem;}
+.mouse-look::before {content:'';position:absolute;left:50%;top:50%;width:.3rem;height:.3rem;border-radius:50%;background:#fff9;pointer-events:none;}
+@media(max-height:440px){.arrival {bottom:2%;}.arrival h1 {font-size:3.8rem;}}
