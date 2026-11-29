@@ -1,24 +1,22 @@
-<!--- NPS Game: Guessing the Alpha Codes! --->
-<!--- Author: Timothy Do --->
-
-<!DOCTYPE html>
-
-<html>
-
-<base target="_blank">
-
+<!doctype html>
+<html lang="en">
 <head>
-	<link rel="stylesheet" href="../../assets/css/page-transitions.css">
-	<title>NPS Game: Guess the Alpha Codes!</title>
-	<meta charset='UTF-8'>
-	<link rel="stylesheet" href="../assets/nps.css"/>
-	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕹️</text></svg>">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13271e">
+  <title>Guess the Alpha Code · Timothy Do</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/page-transitions.css">
+  <link rel="stylesheet" href="../assets/nps.css">
 </head>
+<body class="game">
+<header class="mast"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a>
+  <nav aria-label="Park journal"><a href="../index.html#journal">Journal</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a></nav>
+  <a class="author" data-portfolio="/" href="../../">Timothy Do</a></header>
+<main class="game-panel">
+	<p class="kicker">Trail game</p><h1>Guess the alpha code</h1>
 
-<body>
-	<h1>📃 NPS Game: Guess it's Alpha Code! 📄</h1>
-
-	<p class="inline">Alpha Codes are a 4-Letter Code used to identify an NPS Unit. Guess the Alpha Code given the National Park! 🏞️ </p>
+	<p class="inline">Each National Park Service site has a four-letter code. Can you guess it in three tries? </p>
 
 	<button onclick="displayRules()">Rules</button>
 
@@ -32,7 +30,7 @@
 	<h3 id="points">Points: 0</h3>
 
 	<div hidden id="guessCode">
-		<input id="code" type="text" placeholder="CODE">
+		<input id="code" aria-label="Four-letter park code" maxlength="4" autocapitalize="characters" autocomplete="off" type="text" placeholder="CODE">
 		<br><br>
 		<button onclick="verifyPark()">Guess Alpha Code</button>
 	</div>
@@ -46,14 +44,7 @@
 		</audio>
 	</div>
 	
-</body>
-
-<footer class="gameFooter">
-	<h2>Checkout the <a href="../index.html">Blogs</a> by <a href="https://timothydo.me">Timothy Do</a></h2>
-	<h1 id="toBlog" onclick="toBlog()">🏞️</h1>
-</footer>
-
-<script src="./gameData.js"></script>
-<script src="./game.js"></script>
-
-</html>
+</main><footer class="foot"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer><script src="gameData.js"></script>
+<script src="game.js"></script>
+<script src="../assets/portfolio-links.js"></script>
+</body></html>

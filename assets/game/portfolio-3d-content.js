@@ -13,6 +13,7 @@ const interests = [
   ['Photography', 'TheDoShoots collects my photography, including the night sky, wildlife, and places I’ve explored.', 'https://thedoshoots.me/', 'Open Galleries', '../assets/game/img/album/photography.jpg'],
   ['Euphonium', 'I play euphonium and enjoy making music with local ensembles.', '../euphonium/index.html', 'Visit Music Page', '../assets/game/img/album/euphonium.jpg'],
   ['Scouting', 'I earned Eagle Scout with a Bronze Palm and volunteer as a merit badge counselor in photography, electronics, astronomy, and more.', '../meritbadge/', 'Open Merit Badges', '../assets/game/img/album/bsa.jpg'],
+  ['National Parks', 'Walk through my national parks field journal, from the redwoods to the high desert.', '../NPS/', 'Enter the Park', '../assets/game/img/album/nps.jpg'],
 ];
 const contact = [
   ['Say Hello', 'Reach out about edge AI, computer vision, a project you’d like to build together, or a brass gig.', 'mailto:timothydobsa@gmail.com', 'Send Email', '../assets/game/img/logo.png'],
