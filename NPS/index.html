@@ -20,8 +20,9 @@
     <details id="trail-tools">
       <summary>Menu</summary>
       <nav class="menu-panel" aria-label="Visitor center">
+        <a class="journal-action" href="journal.html">Browse journals</a>
+        <button type="button" data-inspector>AI inspector</button>
         <div class="trail-controls" hidden>
-          <button id="inspect-stop" aria-haspopup="dialog" hidden>Open field note</button>
           <label for="stop-select">Travel to a park</label>
           <select id="stop-select"></select>
           <p id="stop-caption"></p>
@@ -37,8 +38,6 @@
           <p class="directions">WASD to move · Drag to look · Shift to run · F to fly · Enter to inspect a nearby sign.</p>
           <p class="touch-directions">Drag on the left to walk and on the right to look. Tap a sign to inspect it.</p>
         </div>
-        <button type="button" data-inspector>AI inspector</button>
-        <a href="journal.html">Field journal</a>
         <a href="postcard.html">Postcards</a>
         <a href="game/">Alpha code game</a>
         <a id="park-chat" data-portfolio="/?ask=parks#interests" href="../?ask=parks#interests">Ask Timothy</a>
@@ -46,12 +45,13 @@
       </nav>
     </details>
   </header>
+  <button id="inspect-stop" aria-haspopup="dialog" hidden>Open field note</button>
   <div class="arrival">
     <p class="trail-label">National Parks</p>
     <h1 aria-label="NPS"><span id="typed-title" aria-hidden="true">NPS</span></h1>
     <p class="arrival-sub">A Field Journal by Timorthy Do</p>
     <div class="trail-actions">
-      <button id="enter-trail" type="button" hidden>ENTER THE PARK</button>
+      <a id="enter-trail" href="blogs/MuirWoods.html">ENTER THE PARK</a>
       <a href="journal.html">BROWSE JOURNALS</a>
     </div>
   </div>

@@ -37,6 +37,7 @@ for (const stop of stops) park.add(new Option(stop.name, stop.id));
 function selectPark(id) {
   active = stops.find(s => s.id === id) ?? stops[0];
   park.value = active.id;
+  dialog.dataset.habitat = active.region;
   log.replaceChildren();
   history = [];
   status.textContent = '';

@@ -100,6 +100,7 @@ function start(renderer) {
     select.value=String(i);
     document.querySelector('#trail-tools [data-inspector]').dataset.stop=stops[i].id;
     const stop=stops[i];
+    document.body.dataset.habitat=stop.region;
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.set('stop',stop.id);
     document.querySelector('#park-chat').href=chat.href;
@@ -153,7 +154,8 @@ function start(renderer) {
     if(!on){inspect.hidden=true;leaveLook();}
     stage.parentElement.classList.toggle('exploring',on);
   }
-  enter.onclick=()=>{
+  enter.onclick=event=>{
+    event.preventDefault();
     setExploring(true);station(0);glide(0,1,0,1400);canvas.focus({preventScroll:true});
   };
   select.onchange=()=>destination(Number(select.value));
@@ -165,6 +167,7 @@ function start(renderer) {
     const chat=new URL(document.querySelector('#park-chat').href);
     chat.searchParams.delete('stop');document.querySelector('#park-chat').href=chat.href;
     x=0;z=entranceZ;yaw=0;pitch=.055;
+    delete document.body.dataset.habitat;
     setExploring(false);wake();enter.focus({preventScroll:true});
   };
   function clearMotion(){keys.clear();gestures.clear();side=forward=vertical=0;}
@@ -303,9 +306,17 @@ function start(renderer) {
   }).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;audio.visible(visible&&entered);if(visible)wake();else clearMotion();}).observe(stage);
   canvas.addEventListener('webglcontextlost',()=>{
-    visible=false;cancelAnimationFrame(frame);canvas.remove();setExploring(false);enter.hidden=true;
+    visible=false;cancelAnimationFrame(frame);canvas.remove();setExploring(false);enter.onclick=null;
   });
-  enter.hidden=false;wake();
+  const requestedPark=new URL(location.href).searchParams.get('park');
+  const requestedIndex=stops.findIndex(stop=>stop.id===requestedPark);
+  if(requestedIndex>=0){setExploring(true);destination(requestedIndex);}
+  wake();
 }
 try { start(new T.WebGLRenderer({antialias:true,powerPreference:'low-power'})); }
-catch(error){console.warn('Park trail unavailable',error);}
+catch(error){
+  console.warn('Park trail unavailable',error);
+  const parkId=new URL(location.href).searchParams.get('park');
+  const stop=stops.find(item=>item.id===parkId);
+  if(stop)location.replace('blogs/'+stop.id+'.html');
+}

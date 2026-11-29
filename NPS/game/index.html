@@ -8,33 +8,31 @@
   <link rel="icon" href="../assets/pine.png">
   <link rel="stylesheet" href="../assets/page-transitions.css">
   <link rel="stylesheet" href="../assets/nps.css">
+  <link rel="stylesheet" href="../assets/inspector.css">
+  <script type="module" src="../assets/inspector.js"></script>
 </head>
 <body class="game">
-<header class="mast"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a>
-  <nav aria-label="Park journal"><a href="../journal.html">Journal</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a></nav>
-  <a class="author" data-portfolio="/" href="../../">Timothy Do</a></header>
+<header class="mast">
+  <a class="brand" href="../index.html" aria-label="NPS park entrance"><img src="../assets/pine.png" width="32" height="32" alt="">NPS</a>
+  <nav aria-label="Park journal"><a href="../journal.html">Journals</a><a href="../postcard.html">Postcards</a><a href="../game/" aria-current="page">Game</a><button type="button" data-inspector>AI inspector</button></nav>
+</header>
 <main class="game-panel">
 	<p class="kicker">Trail game</p><h1>Guess the alpha code</h1>
 
 	<p class="inline">Each National Park Service site has a four-letter code. Can you guess it in three tries? </p>
 
-	<button onclick="displayRules()">Rules</button>
-
-	<button id="gen" onclick="generatePark()">Generate Park</button>
-
-	<div id="parkContainer">
-	</div>
-
-	<h3 id="counter"></h3>
-
-	<h3 id="points">Points: 0</h3>
-
-	<div hidden id="guessCode">
-		<input id="code" aria-label="Four-letter park code" maxlength="4" autocapitalize="characters" autocomplete="off" type="text" placeholder="CODE">
-		<br><br>
-		<button onclick="verifyPark()">Guess Alpha Code</button>
-	</div>
-
+  <details class="game-rules"><summary>How to play</summary>
+    <p>Try the first four letters for a one-word name (Arches → ARCH), or the first two letters of each word for a two-word name (Golden Gate → GOGA). Some parks use historic codes. Each correct answer earns a point.</p>
+  </details>
+  <button id="gen" type="button">Generate park</button>
+  <h2 id="parkContainer"></h2>
+  <form id="guessCode" hidden>
+    <label>Four-letter park code<input id="code" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" required autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE"></label>
+    <button type="submit">Submit guess</button>
+  </form>
+  <p id="feedback" role="status"></p>
+  <p><span id="counter"></span><span id="points">Points: 0</span></p>
+  <a id="park-site" hidden>Visit the official park site ↗</a>
 	<div id="media" hidden>
 		<audio controls id="ding">
 			<source src="./audio/ding.mp3">
@@ -44,7 +42,7 @@
 		</audio>
 	</div>
 	
-</main><footer class="foot"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer><script src="gameData.js"></script>
+</main><footer class="foot"><a class="brand" href="../index.html">NPS · Park entrance</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer><script src="gameData.js"></script>
 <script src="game.js"></script>
 <script src="../assets/portfolio-links.js"></script>
 </body></html>

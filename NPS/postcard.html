@@ -8,24 +8,27 @@
   <link rel="icon" href="assets/pine.png">
   <link rel="stylesheet" href="assets/page-transitions.css">
   <link rel="stylesheet" href="assets/nps.css">
+  <link rel="stylesheet" href="assets/inspector.css">
+  <script type="module" src="assets/inspector.js"></script>
 </head>
-<body class="wall">
-<header class="mast"><a class="brand" href="index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a>
-  <nav aria-label="Park journal"><a href="journal.html">Journal</a><a href="postcard.html">Postcards</a><a href="game/">Game</a></nav>
-  <a class="author" data-portfolio="/" href="../">Timothy Do</a></header>
-<main class="sheet"><p class="kicker">The collection</p><h1>Postcard wall</h1><p>Postcards from my park visits, newest first.</p><div class="grid"><article class="card"><a href="blogs/ChannelIslands.html"><img loading="lazy" src="postcards/ChannelIslands.jpg" alt="Channel Islands postcard" class="scan"></a>
+<body class="wall" data-habitat="coast">
+<header class="mast">
+  <a class="brand" href="index.html" aria-label="NPS park entrance"><img src="assets/pine.png" width="32" height="32" alt="">NPS</a>
+  <nav aria-label="Park journal"><a href="journal.html">Journals</a><a href="postcard.html" aria-current="page">Postcards</a><a href="game/">Game</a><button type="button" data-inspector>AI inspector</button></nav>
+</header>
+<main><header class="collection-cover"><div><p class="kicker">National parks · The collection</p><h1>Postcard wall</h1><p class="cover-caption">Fourteen postcards from my park visits, newest first.</p></div></header><section class="sheet" aria-label="Postcards"><div class="grid"><article class="card"><a href="postcards/ChannelIslands.jpg"><img loading="lazy" src="postcards/ChannelIslands.jpg" alt="Channel Islands postcard" class="scan"></a>
     <div class="meta"><span>CHIS</span><time datetime="2024-04-07">Apr 07, 2024</time></div>
     <h3><a href="blogs/ChannelIslands.html">Channel Islands</a></h3><a class="park-link" href="https://www.nps.gov/chis/">National Park</a></article>
-<article class="card"><a href="blogs/JoshuaTree.html"><img loading="lazy" src="postcards/JoshuaTree.jpg" alt="Joshua Tree postcard" class="scan"></a>
+<article class="card"><a href="postcards/JoshuaTree.jpg"><img loading="lazy" src="postcards/JoshuaTree.jpg" alt="Joshua Tree postcard" class="scan"></a>
     <div class="meta"><span>JOTR</span><time datetime="2024-02-03">Feb 03, 2024</time></div>
     <h3><a href="blogs/JoshuaTree.html">Joshua Tree</a></h3><a class="park-link" href="https://www.nps.gov/jotr/">National Park</a></article>
-<article class="card"><a href="blogs/MuirWoods.html"><img loading="lazy" src="postcards/MuirWoods.jpg" alt="Muir Woods postcard" class="scan"></a>
+<article class="card"><a href="postcards/MuirWoods.jpg"><img loading="lazy" src="postcards/MuirWoods.jpg" alt="Muir Woods postcard" class="scan"></a>
     <div class="meta"><span>MUWO</span><time datetime="2024-01-06">Jan 06, 2024</time></div>
     <h3><a href="blogs/MuirWoods.html">Muir Woods</a></h3><a class="park-link" href="https://www.nps.gov/muwo/">National Monument</a></article>
-<article class="card"><a href="blogs/JohnMuir.html"><img loading="lazy" src="postcards/JohnMuir.jpg" alt="John Muir postcard" class="scan"></a>
+<article class="card"><a href="postcards/JohnMuir.jpg"><img loading="lazy" src="postcards/JohnMuir.jpg" alt="John Muir postcard" class="scan"></a>
     <div class="meta"><span>JOMU</span><time datetime="2023-12-30">Dec 30, 2023</time></div>
     <h3><a href="blogs/JohnMuir.html">John Muir</a></h3><a class="park-link" href="https://www.nps.gov/jomu/">National Historic Site</a></article>
-<article class="card"><a href="blogs/EugeneONeil.html"><img loading="lazy" src="postcards/EugeneONeil.jpg" alt="Eugene O&#x27; Neil postcard" class="scan"></a>
+<article class="card"><a href="postcards/EugeneONeil.jpg"><img loading="lazy" src="postcards/EugeneONeil.jpg" alt="Eugene O&#x27; Neil postcard" class="scan"></a>
     <div class="meta"><span>EUON</span><time datetime="2023-11-11">Nov 11, 2023</time></div>
     <h3><a href="blogs/EugeneONeil.html">Eugene O&#x27; Neil</a></h3><a class="park-link" href="https://www.nps.gov/euon/">National Historic Site</a></article>
 <article class="card"><a href="postcards/GoldenGate.jpg"><img loading="lazy" src="postcards/GoldenGate.jpg" alt="Golden Gate postcard" class="scan"></a>
@@ -46,15 +49,15 @@
 <article class="card"><a href="postcards/Whiskeytown.jpg"><img loading="lazy" src="postcards/Whiskeytown.jpg" alt="Whiskeytown postcard" class="scan"></a>
     <div class="meta"><span>WHIS</span><time datetime="2023-09-02">Sep 02, 2023</time></div>
     <h3><a href="postcards/Whiskeytown.jpg">Whiskeytown</a></h3><a class="park-link" href="https://www.nps.gov/whis/">National Recreation Area</a></article>
-<article class="card"><a href="blogs/PointReyes.html"><img loading="lazy" src="postcards/PointReyes.jpg" alt="Point Reyes postcard" class="scan"></a>
+<article class="card"><a href="postcards/PointReyes.jpg"><img loading="lazy" src="postcards/PointReyes.jpg" alt="Point Reyes postcard" class="scan"></a>
     <div class="meta"><span>PORE</span><time datetime="2023-08-05">Aug 05, 2023</time></div>
     <h3><a href="blogs/PointReyes.html">Point Reyes</a></h3><a class="park-link" href="https://www.nps.gov/pore/">National Seashore</a></article>
-<article class="card"><a href="blogs/RosieTheRiveter.html"><img loading="lazy" src="postcards/RosieTheRiveter.jpg" alt="Rosie the Riveter WWII Home Front postcard" class="scan"></a>
+<article class="card"><a href="postcards/RosieTheRiveter.jpg"><img loading="lazy" src="postcards/RosieTheRiveter.jpg" alt="Rosie the Riveter WWII Home Front postcard" class="scan"></a>
     <div class="meta"><span>RORI</span><time datetime="2023-04-01">Apr 01, 2023</time></div>
     <h3><a href="blogs/RosieTheRiveter.html">Rosie the Riveter WWII Home Front</a></h3><a class="park-link" href="https://www.nps.gov/rori/">National Historical Park</a></article>
-<article class="card"><a href="blogs/Cabrillo.html"><img loading="lazy" src="postcards/Cabrillo.jpg" alt="Cabrillo postcard" class="scan"></a>
+<article class="card"><a href="postcards/Cabrillo.jpg"><img loading="lazy" src="postcards/Cabrillo.jpg" alt="Cabrillo postcard" class="scan"></a>
     <div class="meta"><span>CABR</span><time datetime="2023-02-26">Feb 26, 2023</time></div>
-    <h3><a href="blogs/Cabrillo.html">Cabrillo</a></h3><a class="park-link" href="https://www.nps.gov/cabr/">National Monument</a></article></div></main><footer class="foot"><a class="brand" href="index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a><a data-portfolio="/" href="../">The Tab of Timothy Do</a></footer>
+    <h3><a href="blogs/Cabrillo.html">Cabrillo</a></h3><a class="park-link" href="https://www.nps.gov/cabr/">National Monument</a></article></div></section></main><footer class="foot"><a class="brand" href="index.html">NPS · Park entrance</a><a data-portfolio="/" href="../">The Tab of Timothy Do</a></footer>
 <script src="assets/portfolio-links.js"></script>
 </body>
 </html>

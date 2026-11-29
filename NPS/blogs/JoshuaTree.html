@@ -11,36 +11,32 @@
   <link rel="stylesheet" href="../assets/inspector.css">
   <script type="module" src="../assets/inspector.js"></script>
 </head>
-<body class="story">
-<header class="mast"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a>
-  <nav aria-label="Park journal"><a href="../journal.html">Journal</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a><button type="button" data-inspector>AI inspector</button></nav>
-  <a class="author" data-portfolio="/" href="../../">Timothy Do</a></header>
-<main class="sheet"><p class="kicker">Park journal</p>
-	<h1 id="header">Joshua Tree National Park</h1>
-    <p class="entry-date">Visited on 2/3/2024</p>
-
-	<div id="mainandmap">
-		<iframe loading="lazy" title="Park location" id="map" style="width:40%;height:30em" frameborder="0" src="https://www.google.com/maps/embed/v1/place?q=Joshua+Tree+National+Park&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&maptype=satellite"></iframe>
-		<figure id="main">
-			  <a href= "../pictures/JoshuaTree.jpg"><img loading="lazy" alt="JoshuaTree visit" id="favorite" style="width:40em" class="inline"  src="../pictures/JoshuaTree.jpg"></a><br>
+<body class="story" data-habitat="desert">
+<header class="mast">
+  <a class="brand" href="../index.html" aria-label="NPS park entrance"><img src="../assets/pine.png" width="32" height="32" alt="">NPS</a>
+  <nav aria-label="Park journal"><a href="../journal.html">Journals</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a><button type="button" data-inspector>AI inspector</button></nav>
+</header>
+<main class="sheet"><header class="entry-cover"><div><a class="kicker" href="../journal.html?habitat=desert">High desert journals</a>
+    <h1 id="header">Joshua Tree National Park</h1><p class="entry-date">Visited on 2/3/2024</p>
+    <div class="entry-actions"><a href="#thoughtContainer">Read field notes</a><a href="../index.html?park=JoshuaTree">Explore this stop in 3D</a></div>
+    </div><figure id="main">
+			  <a href= "../pictures/JoshuaTree.jpg"><img fetchpriority="high" alt="JoshuaTree visit" id="favorite" style="width:40em" class="inline"  src="../assets/scenes/JoshuaTree.webp"></a><br>
 			  <figcaption>Warren Peak (Elevation: 5,103 ft.), Panorama Loop</figcaption>
-		</figure>
-	</div>
-
-
-	<div id="overviewContainer">
-		<h2 id="overviewTitle">Joshua Tree National Park Overview (from ChatGPT)</h2>
-		<p id="overviewPrompt">Give me a one paragraph description of Joshua Tree National Park.</p>
-		<p id="overview">Joshua Tree National Park, located in southeastern California, is renowned for its stunning desert landscapes characterized by vast expanses of rugged rock formations, unique Joshua trees, and diverse plant and animal life. Spanning over 790,000 acres, the park is a popular destination for outdoor enthusiasts, offering opportunities for hiking, rock climbing, camping, and stargazing. Visitors can explore the park's distinct ecosystems, from the high Mojave Desert in the western part, with its iconic Joshua trees dotting the landscape, to the lower Colorado Desert in the eastern portion, featuring cholla cactus gardens and striking geological formations. Joshua Tree National Park is not only a haven for adventure seekers but also a place of serene beauty and ecological significance, attracting visitors from around the world to marvel at its natural wonders and experience the tranquility of the desert environment.</p>
-	</div>
-
-	<div id="thoughtContainer">
+		</figure></header>
+<div id="thoughtContainer">
 		<h2>Thoughts on the Park</h2>
 		<p class="thoughts">Visiting Joshua Tree is one of the best experiences I had as an aspiring Junior Ranger! I visited the Black Rock Canyon visitor center, which at the time of writing actually didn't require any entrance fee at all! My UCLA buddies and I hiked the Panorama Loop, and the unique desert argriculture is superb! Tree hugging was a common pose during our photography sessions. Hiking Panorama Loop was definetly a challenge (especially in one day), but as a group made experiences more fun! We were able to ascend Warren Peak (through panting and many water breaks). The funny thing is that I left my water bottle on the peak, and didn't realize that I forgot until after I descended from the peak. Oh, how dehydrated I was!  </p>
         <p class="thoughts">After the hike, I did my pledge with the staff ranger inside the Black Rock Canyon visitor center. The ranger there was pretty nice and straight forward, giving us a patch for hiking over 100 miles during our times as Junior Rangers! Afterwards, visited the main area of the park to try and catch some astrophotography around Quail Springs. Unfourtanetly, it was about to rain, so we only were able to catch a glimpse of the night sky before we had to througly retreat to Black Bear Diner. Overall, Joshua Tree was a fun park, and I'll definetly visit again to visit other parts of the park! Overnight is definetly in the books for the many future photos for night photography.</p>
 	</div>
-
-
+<details class="entry-map"><summary>Park location</summary>
+  <p class="map-link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Joshua%20Tree%20National%20Park">Locate Joshua Tree National Park on the map ↗</a></p>
+  <iframe loading="lazy" title="Joshua Tree National Park location" src="https://www.google.com/maps/embed/v1/place?q=Joshua+Tree+National+Park&amp;key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&amp;maptype=satellite"></iframe>
+</details>
+<div id="overviewContainer">
+		<h2 id="overviewTitle">Joshua Tree National Park Overview (from ChatGPT)</h2>
+		<p id="overviewPrompt">Give me a one paragraph description of Joshua Tree National Park.</p>
+		<p id="overview">Joshua Tree National Park, located in southeastern California, is renowned for its stunning desert landscapes characterized by vast expanses of rugged rock formations, unique Joshua trees, and diverse plant and animal life. Spanning over 790,000 acres, the park is a popular destination for outdoor enthusiasts, offering opportunities for hiking, rock climbing, camping, and stargazing. Visitors can explore the park's distinct ecosystems, from the high Mojave Desert in the western part, with its iconic Joshua trees dotting the landscape, to the lower Colorado Desert in the eastern portion, featuring cholla cactus gardens and striking geological formations. Joshua Tree National Park is not only a haven for adventure seekers but also a place of serene beauty and ecological significance, attracting visitors from around the world to marvel at its natural wonders and experience the tranquility of the desert environment.</p>
+	</div>
 
 	<div id="rating">
 		<h2>Rating: 10/10</h2>
@@ -60,7 +56,7 @@
 	<h2>Thanks for Checking Out the Blog! Read <a href="../journal.html">Another Blog</a></h2>
 
 
-</main><footer class="foot"><a class="brand" href="../index.html"><i aria-hidden="true" class="compass"></i> Field Journal</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer>
+</main><footer class="foot"><a class="brand" href="../index.html">NPS · Park entrance</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer>
 <script src="../assets/portfolio-links.js"></script>
 </body>
 </html>

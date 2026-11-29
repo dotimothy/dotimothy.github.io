@@ -15,3 +15,6 @@
 .inspector-log p {white-space:pre-wrap;line-height:1.5;margin:.3rem 0 1rem;}
 .nps-inspector summary {cursor:pointer;}
 .nps-inspector [role=status] {font-size:.84rem;}
+.nps-inspector { background: var(--panel); border-color: var(--accent); }
+.nps-inspector .inspector-source { border-left: 3px solid var(--accent); }
+.nps-inspector .ask-inspector button[type=submit] { color: #142018; background: var(--accent); min-height: 44px; }

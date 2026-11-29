@@ -34,3 +34,15 @@
 .map-body canvas {width:45%;height:auto;} .map-body>div {flex:1;} .map-body ol {padding-left:1.6rem;} .map-body li {margin:.2rem 0;} .map-body button {padding:.35rem .5rem;}
 .mouse-look::before {content:'';position:absolute;left:50%;top:50%;width:.3rem;height:.3rem;border-radius:50%;background:#fff9;pointer-events:none;}
 @media(max-height:440px){.arrival {bottom:2%;}.arrival h1 {font-size:3.8rem;}}
+.park-world #inspect-stop {
+  position: absolute; top: max(1rem,env(safe-area-inset-top)); left: max(1rem,env(safe-area-inset-left));
+  min-height: 44px; max-width: calc(100% - 7.2rem); color: var(--accent); background: #0c1512ec;
+  border: 1px solid var(--accent); text-align: left;
+}
+.park-world #trail-tools summary { min-height: 44px; display: grid; align-content: center; }
+.park-world .menu-panel .journal-action { color: var(--accent); padding: .75rem .55rem; }
+.park-world #enter-trail { color: #122015; background: var(--accent); border-color: var(--accent); }
+.trail-actions { display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap; padding-inline: 1rem; }
+.trail-actions > * { display: inline-grid; place-items: center; min-height: 44px; }
+.park-world #field-note, .park-world #park-map { border-color: var(--accent); background: var(--panel); }
+#park-map ol button { min-height: 44px; }
