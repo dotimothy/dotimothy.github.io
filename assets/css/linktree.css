@@ -3,9 +3,14 @@
 }
 
 .linktree {
-  width: min(100% - 2rem, 33rem);
+  --page-inset: clamp(8px, 1.5svh, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  width: min(100% - clamp(24px, 4vw, 48px), 40rem);
   margin-inline: auto;
-  padding-block: max(clamp(26px, 6vh, 64px), env(safe-area-inset-top)) max(32px, env(safe-area-inset-bottom));
+  padding-block: max(var(--page-inset), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-bottom));
 }
 
 .linktree-profile {
@@ -14,10 +19,10 @@
 }
 
 .linktree-profile .linktree-avatar {
-  width: clamp(92px, 14vw, 116px);
+  width: clamp(68px, min(28vw, 13.5svh), 144px);
   height: auto;
   aspect-ratio: 1;
-  margin: 0 auto 16px;
+  margin: 0 auto clamp(6px, 1.4svh, 16px);
 }
 
 .linktree-profile .wordmark {
@@ -25,7 +30,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.18em;
-  font-size: clamp(2.25rem, 9vw, 3.6rem);
+  font-size: clamp(1.85rem, min(9.8vw, 7svh), 4.25rem);
   white-space: normal;
 }
 
@@ -37,22 +42,24 @@
 
 .linktree-profile .title-tag {
   margin-top: 6px;
-  font-size: clamp(1rem, 3.6vw, 1.2rem);
+  font-size: clamp(1rem, min(4.3vw, 2.2svh), 1.3rem);
+  line-height: 1.25;
 }
 
 .linktree-social {
+  --social-size: clamp(44px, min(14vw, 6.8svh), 62px);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: clamp(8px, 1.5svh, 16px);
 }
 
 .linktree-social a {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--social-size);
+  height: var(--social-size);
   border: 1px solid var(--glass-edge);
   border-radius: 50%;
   background: var(--row);
@@ -64,6 +71,8 @@
 }
 
 .linktree-social img {
+  width: 52%;
+  height: auto;
   object-fit: contain;
 }
 
@@ -103,13 +112,16 @@
 }
 
 .linktree .linktree-menu {
+  gap: clamp(5px, 1svh, 12px);
   max-width: none;
-  margin-top: 24px;
+  margin-top: clamp(10px, 2svh, 24px);
 }
 
 .linktree-menu a {
   align-items: center;
   justify-content: center;
+  min-height: clamp(44px, 6.6svh, 70px);
+  padding-block: 6px;
   padding-inline: 42px;
   text-align: center;
 }
@@ -118,6 +130,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
+  font-size: clamp(1.25rem, 2.9svh, 1.75rem);
 }
 
 .linktree-emoji {
