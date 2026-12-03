@@ -1,75 +1,62 @@
-<!--- TheDoVlog's NPS Blogs --->
-<!--- Park: Muir Woods National Monument --->
-<!--- Author: Timothy Do --->
-
-<!DOCTYPE html>
-
-<html>
-
-<base target="_blank">
-
+<!doctype html>
+<html lang="en">
 <head>
-	<link rel="stylesheet" href="../../assets/css/page-transitions.css">
-	<title>Muir Woods National Monument</title>
-	<meta charset='UTF-8'>
-	<link rel="stylesheet" href="../assets/nps.css"/>
-	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌎</text></svg>">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13271e">
+  <title>MUIR WOODS NATIONAL MONUMENT · TIMOTHY DO</title>
+  <link rel="icon" href="../assets/pine.png">
+  <link rel="stylesheet" href="../assets/page-transitions.css">
+  <link rel="stylesheet" href="../assets/nps.css">
+  <link rel="stylesheet" href="../assets/inspector.css">
+  <script type="module" src="../assets/inspector.js"></script>
 </head>
-
-<body>
-	<h1 id="header">Muir Woods National Monument (Visited on 2/3/2024)</h1>
-
-	<div id="mainandmap">
-		<iframe id="map" style="width:60%;height:35em" frameborder="0" src="https://www.google.com/maps/embed/v1/place?q=Muir+Woods+National+Monument&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&maptype=satellite"></iframe>
-		<figure id="main">
-			  <a href= "../pictures/MuirWoods.jpg"><img id="favorite" style="width:25em" class="inline"  src="../pictures/MuirWoods.jpg"></img></a><br>
+<body class="story" data-habitat="redwoods">
+<header class="mast">
+  <a class="brand" href="../index.html" aria-label="NPS park entrance"><img src="../assets/pine.png" width="32" height="32" alt="">NPS</a>
+  <nav aria-label="Park journal"><a href="../journal.html">Journals</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a><button type="button" data-inspector>AI inspector</button></nav>
+</header>
+<main class="sheet"><header class="entry-cover"><div><a class="kicker" href="../journal.html?habitat=redwoods">Redwood journals</a>
+    <h1 id="header">Muir Woods National Monument</h1><p class="entry-date">Visited on 2/3/2024</p>
+    <div class="entry-actions"><a href="#thoughtContainer">Read field notes</a><a href="../index.html?park=MuirWoods">Explore in 3D</a><a href="../trail-2d.html?park=MuirWoods">2D trail map</a></div>
+    </div><figure id="main">
+			  <a href= "../pictures/MuirWoods.jpg"><img fetchpriority="high" alt="MuirWoods visit" id="favorite" style="width:25em" class="inline"  src="../assets/scenes/MuirWoods.webp"></a><br>
 			  <figcaption>Border between Muir Woods NM & Mt. Tampalpis SP</figcaption>
-		</figure>
+		</figure></header>
+<div id="thoughtContainer">
+		<h2>Thoughts on the Park</h2>
+		<p class="thoughts">Muir Woods was one of those parks that were so close yet also far away at the same time. It took around 90 mins to commute from my hometown in San Jose! We had to reserve parking a day in advance, so be prepared if you are willing to go! We got there around 8 AM, and the weather was very cloudy and misty! We paid for the admission at the gate, and it was pretty straight forward! The America the Beautiful allows for three guests to enter! </p>
+		<p class="thoughts"> Going into the park, we were greated with some fresh hot chocolate and coffee at the shop (Muir Woods T.C.) near the Cathedral Grove! It was well needed before our hiking expedition. After the refreshments, we hiked the Bohemian Grove trail loop, which also encompasses the Redwood Creek trail. The gushing rivers with the serenity of the tall redwoods especially around the cathedral. The quient ambience, surrounding by the wildlife (including the Bannana Slugs). After hiking, I did my pledge at the visitor center (which I got to see the insides of)! I enjoyed the leaf sketching activity the most in the JR book. The ranger was super nice and answered all my questions about how tall and old the trees were. Overall, I would visit again for frequent hiking with my friends and family.
+        </p>
 	</div>
-
-
-	<div id="overviewContainer"></div>
+<details class="entry-map"><summary>Park location</summary>
+  <p class="map-link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Muir%20Woods%20National%20Monument">Locate Muir Woods National Monument on the map ↗</a></p>
+  <iframe loading="lazy" title="Muir Woods National Monument location" src="https://www.google.com/maps/embed/v1/place?q=Muir+Woods+National+Monument&amp;key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&amp;maptype=satellite"></iframe>
+</details>
+<div id="overviewContainer">
 		<h2 id="overviewTitle">Muir Woods National Monument Overview (from ChatGPT)</h2>
 		<p id="overviewPrompt">Give me a one paragraph description of Muir Woods National Monument.</p>
 		<p id="overview">Muir Woods National Monument, situated in the picturesque Marin County of California, is a verdant sanctuary brimming with the majesty of towering coastal redwoods. These ancient giants, some dating back over a millennium, reach heights surpassing 250 feet, creating a cathedral-like ambiance of awe-inspiring grandeur. Named in honor of the renowned conservationist John Muir, this pristine old-growth forest offers visitors a timeless escape into nature's embrace. Here, amidst the dappled sunlight filtering through the canopy, tranquil trails wind through the towering trees, inviting contemplation and communion with the natural world. Each step reveals a living history, as these venerable redwoods stand as silent witnesses to centuries of change and resilience. Designated a National Monument in 1908, Muir Woods serves as a poignant reminder of the imperative to preserve and safeguard our planet's irreplaceable ecosystems. Its age-old serenity and profound beauty beckon all who enter to immerse themselves in its splendor, fostering a deep appreciation for the interconnectedness of all life and the imperative of conservation for generations to come.</p>
 	</div>
 
-	<div id="thoughtContainer">
-		<h2>Thoughts on the Park</h2>
-		<p id="thoughts">Muir Woods was one of those parks that were so close yet also far away at the same time. It took around 90 mins to commute from my hometown in San Jose! We had to reserve parking a day in advance, so be prepared if you are willing to go! We got there around 8 AM, and the weather was very cloudy and misty! We paid for the admission at the gate, and it was pretty straight forward! The America the Beautiful allows for three guests to enter! </p>
-		<p id="thoughts"> Going into the park, we were greated with some fresh hot chocolate and coffee at the shop (Muir Woods T.C.) near the Cathedral Grove! It was well needed before our hiking expedition. After the refreshments, we hiked the Bohemian Grove trail loop, which also encompasses the Redwood Creek trail. The gushing rivers with the serenity of the tall redwoods especially around the cathedral. The quient ambience, surrounding by the wildlife (including the Bannana Slugs). After hiking, I did my pledge at the visitor center (which I got to see the insides of)! I enjoyed the leaf sketching activity the most in the JR book. The ranger was super nice and answered all my questions about how tall and old the trees were. Overall, I would visit again for frequent hiking with my friends and family.
-        </p>
-	</div>
-
-	<div id="gallery">
-		<h2>Photo Gallery</h2>
-		<p>To be Uploaded</p>
-	</div>
-
 	<div id="rating">
 		<h2>Rating: 9/10</h2>
-		<div id="ratingStars"><h1>⭐⭐⭐⭐⭐⭐⭐⭐⭐</h1></div>
+		<p class="rating-stars" aria-hidden="true">⭐⭐⭐⭐⭐⭐⭐⭐⭐</p>
 	</div>
 
-	<div id="pledge">
+	<section class="journal-scans" aria-label="Souvenirs from the visit">
+<div id="pledge">
 		<h2>Pledge</h2>
-		<img width="50%" src='../pledges/MuirWoods.jpg'/>
+		<a href="../pledges/MuirWoods.jpg"><img loading="lazy" alt="MuirWoods pledge" width="50%" src="../pledges/MuirWoods.jpg"></a>
 	</div>
 
 	<div id="postcard">
 		<h2>Postcard</h2>
-		<img width="25%" src='../postcards/MuirWoods.jpg'/>
+		<a href="../postcards/MuirWoods.jpg"><img loading="lazy" alt="MuirWoods postcard" width="25%" src="../postcards/MuirWoods.jpg"></a>
 	</div>
-
-	<h2>Thanks for Checking Out the Blog! Read <a href="../index.html">Another Blog</a></h2>
-	
-
+</section>
+<nav class="reader-nav" aria-label="Continue exploring"><a href="../journal.html">All park journals</a><a href="JohnMuir.html">Next journal · John Muir National Historic Site →</a></nav>
+</main><footer class="foot"><a class="brand" href="../index.html">NPS · Park entrance</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer>
+<script src="../assets/portfolio-links.js"></script>
 </body>
-
-<footer>
-	<p>Made for the 🌎 by <a href="https://timothydo.me">Timothy Do</a></p>
-</footer>
-
-<script src="../assets/dictionary.js"></script>
-
 </html>

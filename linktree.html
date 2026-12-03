@@ -1,119 +1,116 @@
-<!doctype html>
-
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#070a1a">
+	<meta name="description" content="Find Timothy Do’s portfolio, research, photography, and projects.">
+	<title>Timothy’s Linktree</title>
+	<link rel="icon" type="image/png" href="images/linktree-portrait.png" sizes="192x192">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Marcellus&amp;display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="assets/css/page-transitions.css">
-	<title>Timothy's Linktree</title>
-	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌲</text></svg>">
-	<link href='https://fonts.googleapis.com/css?family=Product+Sans' rel='stylesheet' type='text/css'>
-	<meta charset="utf-8" />
+	<link rel="stylesheet" href="assets/game/game.css">
+	<link rel="stylesheet" href="assets/css/linktree.css">
 </head>
+<body class="linktree-page">
+	<div class="scene" aria-hidden="true">
+		<picture class="scene-shot is-active" data-scene="title">
+			<source type="image/avif" srcset="assets/game/img/scene/title-1100.avif 1100w, assets/game/img/scene/title-2200.avif 2200w" sizes="100vw">
+			<img src="assets/game/img/scene/title-1600.jpg" alt="">
+		</picture>
+		<div class="scene-shade"></div>
+		<div class="scene-grain"></div>
+	</div>
 
-<base target="_blank">
+	<main class="linktree">
+		<header class="linktree-profile">
+			<div class="linktree-share">
+				<button class="btn share-button" type="button" aria-label="Share page" hidden>Share</button>
+				<div class="share-status" role="status" aria-atomic="true"></div>
+			</div>
+			<div class="hud-portrait linktree-avatar">
+				<img src="images/linktree-portrait.png" alt="" width="192" height="192">
+			</div>
+			<h1 class="wordmark">
+				<span class="linktree-bolt" aria-hidden="true">⚡</span>
+				<span>Timothy Do</span>
+				<span class="linktree-bolt" aria-hidden="true">⚡</span>
+			</h1>
+			<p class="title-tag">Engineer, Euphonist, Entrepreneur</p>
+		</header>
 
-<style>
-	* {
-		font-family: Product Sans;
-	}
-	body {
-		background-color: black;
-	}
-	h1,h2 {
-		color: white;
-	}
-	a {
-		color:  blue;
-	}
-	a:hover {
-		color: yellow;
-		transition: 0.25s;
-	}
-	.pfp {
-		clip-path:  circle();
-		margin-left:  auto;
-		margin-right:  auto;
-		display: block;
-		transition: 0.25s;
-		animation: fadein 1s;
-	}
-	.pfp:hover {
-		transform: scale(2.5) translateY(50%);
-		transition: 0.25s;
-	}
-	.center {
-		margin: auto;
-		border-radius: 50px;
-		padding: 0.5em;
-		text-align: center;
-	}
-	.box {
-		border: 0.25em solid yellow;
-		background-color: yellow;
-		padding: 0.5em;
-		margin-bottom: 1em;
-		animation: fadein 1s;
-	}
-	.box:hover {
-		background-color: white;
-		border: 0.25em solid white;
-		transition: 0.25s;
-	}
-	@keyframes fadein {
-		0% {opacity: 0%;}
-		100% {opacity: 100%;}
-	}
-	/* Desktop */
-	@media only screen and (min-width: 1000px) {
-		h1 { font-size:  3.5em; }
-		h2 { font-size:  3em; }
-		.center { width: 50%; }
-		.pfp { width: 30%; }
-	}
-	/* Mobile */
-	@media only screen and (max-width: 1000px) {
-		h1 { font-size: 5em; }
-		h2 { font-size:  4em; }
-		.center { width: 75%; }
-		.pfp { width: 50%; }
-	}
-</style>
+		<nav class="title-menu linktree-menu" aria-label="Timothy Do’s links">
+			<a class="is-cursor" href="https://timothydo.me" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🌐</span>Website</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/resume.html" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">📄</span>Resume</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/awards" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🏆</span>Awards</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/academic" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🔬</span>Research</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://www.linkedin.com/in/do-timothy" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">💼</span>LinkedIn</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://github.com/dotimothy" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🧑‍💻</span>GitHub</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/photography" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">📷</span>Photography</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/astronomy" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🔭</span>Astronomy</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://timothydo.me/TheDoLab/html" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🖥️</span>TheDoLab</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+			<a href="https://www.youtube.com/@timothydo" target="_blank" rel="noopener">
+				<strong><span class="linktree-emoji" aria-hidden="true">🎬</span>YouTube</strong>
+				<span class="linktree-arrow" aria-hidden="true">↗</span>
+			</a>
+		</nav>
+	</main>
 
-<body>
-	<div class="center">
-		<img class="pfp" src="./images/roycepfp.jpg" alt="UCLA">
-		<h1>⚡️ Timothy Do ⚡️</h1>
-	</div>
-	<div class="center box">
-		<h2>🌐<a href="https://timothydo.me">Website</a></h2>
-	</div>
-	<div class="center box">
-		<h2>📄<a href="https://timothydo.me/resume.html">Resume</a></h2>
-	</div>
-	<div class="center box">
-		<h2>🏆<a href="https://timothydo.me/awards">Awards</a></h2>
-	</div>
-	<div class="center box">
-		<h2>📖<a href="https://timothydo.me/academic">Research</a></h2>
-	</div>
-	<div class="center box">
-		<h2>💼<a href="https://www.linkedin.com/in/do-timothy">Linkedin</a></h2>
-	</div>
-	<div class="center box">
-		<h2>🧑‍💻<a href="https://github.com/dotimothy">Github</a></h2>
-	</div>
-	<div class="center box">
-		<h2>📷<a href="https://timothydo.me/photography">Photography</a></h2>
-	</div>
-	<div class="center box">
-		<h2>🌌<a href="https://timothydo.me/astronomy">Astronomy</a></h2>
-	</div>
-	<div class="center box">
-		<h2>🏠<a href="https://timothydo.me/TheDoLab/html">HomeLab: TheDoLab</a></h2>
-	</div>
-	<div class="center box">
-		<h2>📽️<a href="https://www.youtube.com/@timothydo">YouTube</a></h2>
-	</div>
+	<script>
+		const shareButton = document.querySelector('.share-button');
+		const shareStatus = document.querySelector('.share-status');
+
+		if (typeof navigator.share === 'function' || navigator.clipboard?.writeText) {
+			shareButton.hidden = false;
+			shareButton.addEventListener('click', async () => {
+				const url = window.location.href;
+				shareStatus.textContent = '';
+				try {
+					if (typeof navigator.share === 'function') {
+						await navigator.share({ title: document.title, url });
+						return;
+					}
+				} catch (error) {
+					if (error.name === 'AbortError') return;
+				}
+
+				try {
+					await navigator.clipboard.writeText(url);
+					shareStatus.textContent = 'Link copied';
+				} catch {
+					shareStatus.textContent = 'Copy the link from your address bar.';
+				}
+			});
+		}
+	</script>
 </body>
-
 </html>

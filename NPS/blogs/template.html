@@ -1,31 +1,32 @@
-<!--- TheDoVlog's NPS Blogs --->
-<!--- Park: Template --->
-<!--- Author: Timothy Do --->
-
-<!DOCTYPE html>
-
-<html>
-
-<base target="_blank">
-
+<!doctype html>
+<html lang="en">
 <head>
-	<link rel="stylesheet" href="../../assets/css/page-transitions.css">
-	<title>Template National Park</title>
-	<meta charset='UTF-8'>
-	<link rel="stylesheet" href="../assets/nps.css"/>
-	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌎</text></svg>">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13271e">
+  <title>TEMPLATE NATIONAL PARK · TIMOTHY DO</title>
+  <link rel="icon" href="../assets/pine.png">
+  <link rel="stylesheet" href="../assets/page-transitions.css">
+  <link rel="stylesheet" href="../assets/nps.css">
+  <link rel="stylesheet" href="../assets/inspector.css">
+  <script type="module" src="../assets/inspector.js"></script>
 </head>
-
-<body>
+<body class="story" data-habitat="redwoods">
+<header class="mast">
+  <a class="brand" href="../index.html" aria-label="NPS park entrance"><img src="../assets/pine.png" width="32" height="32" alt="">NPS</a>
+  <nav aria-label="Park journal"><a href="../journal.html">Journals</a><a href="../postcard.html">Postcards</a><a href="../game/">Game</a><button type="button" data-inspector>AI inspector</button></nav>
+</header>
+<main class="sheet"><header class="entry-cover"><div><a class="kicker" href="../journal.html">Park journals</a>
 	<h1 id="header">Template Park Blog (Visited at ...)</h1>
 
+	<div class="entry-actions"><a href="#thoughtContainer">Read field notes</a><a href="../trail-2d.html">2D trail map</a></div></div>
 	<figure id="main">
-		  <a href= "../pictures/favorite.png"><img id="favorite" class="inline"  src="../pictures/favorite.png"></img></a><br>
+		  <a href= "../pictures/favorite.jpg"><img loading="lazy" alt="template visit" id="favorite" class="inline"  src="../pictures/favorite.jpg"></a><br>
 		  <figcaption>Template Park Main Picture</figcaption>
-	</figure>
+	</figure></header>
 
 
-	<div id="overviewContainer"></div>
+	<div id="overviewContainer">
 		<h2 id="overviewTitle">Template Park Overview (LLM Perspective)</h2>
 		<p id="overviewPrompt">Give me a one paragraph description of  **National Park Name**.</p>
 		<p id="overview">An overview of the national park from the perspective of the LLM. Should be one paragraph long.</p>
@@ -38,7 +39,7 @@
 
 	<div id="thoughtContainer">
 		<h2>Thoughts on the Park</h2>
-		<p id="thoughts">Below is a one paragraph description of initial thoughts on the park. 2 sentences on its historical significance. 2 sentences of park reflection. 2 sentences of experiences with ranger.</p>
+		<p class="thoughts">Below is a one paragraph description of initial thoughts on the park. 2 sentences on its historical significance. 2 sentences of park reflection. 2 sentences of experiences with ranger.</p>
 	</div>
 
 	<div id="gallery">
@@ -51,6 +52,7 @@
 		<div id="ratingStars"><p>Insert Number of Stars Here...</p></div>
 	</div>
 
+	<section class="journal-scans" aria-label="Souvenirs from the visit">
 	<div id="pledge">
 		<h2>Pledge</h2>
 		<p>Insert Media Here...</p>
@@ -61,15 +63,11 @@
 		<p>Insert Postcard Here!</p>
 	</div>
 
-	<h2>Thanks for Checking Out the Blog! Read <a href="../index.html">Another Blog</a></h2>
-	
+	</section>
+	<nav class="reader-nav" aria-label="Continue exploring"><a href="../journal.html">All park journals</a></nav>
 
+
+</main><footer class="foot"><a class="brand" href="../index.html">NPS · Park entrance</a><a data-portfolio="/" href="../../">The Tab of Timothy Do</a></footer>
+<script src="../assets/portfolio-links.js"></script>
 </body>
-
-<footer>
-	<p>Made for the 🌎 by <a href="https://timothydo.me">Timothy Do</a></p>
-</footer>
-
-<script src="../assets/dictionary.js"></script>
-
 </html>

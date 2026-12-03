@@ -1,0 +1,133 @@
+.linktree-page {
+  padding: 0;
+}
+
+.linktree {
+  width: min(100% - 2rem, 33rem);
+  margin-inline: auto;
+  padding-block: max(clamp(26px, 6vh, 64px), env(safe-area-inset-top)) max(32px, env(safe-area-inset-bottom));
+}
+
+.linktree-profile {
+  position: relative;
+  text-align: center;
+}
+
+.linktree-profile .linktree-avatar {
+  width: clamp(92px, 14vw, 116px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto 16px;
+}
+
+.linktree-profile .wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
+  font-size: clamp(2.25rem, 9vw, 3.6rem);
+  white-space: normal;
+}
+
+.linktree-bolt {
+  flex: none;
+  color: var(--brass-hi);
+  font: 0.55em/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.linktree-profile .title-tag {
+  margin-top: 6px;
+  font-size: clamp(1rem, 3.6vw, 1.2rem);
+}
+
+.linktree-share {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.linktree-share .share-button {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-size: 0.9375rem;
+}
+
+.share-button[hidden] {
+  display: none;
+}
+
+.share-status:not(:empty) {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: min(14rem, 80vw);
+  padding: 6px 12px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 8px;
+  background: var(--night);
+  color: var(--brass-hi);
+  font-size: 0.875rem;
+}
+
+.linktree .linktree-menu {
+  max-width: none;
+  margin-top: 24px;
+}
+
+.linktree-menu a {
+  align-items: center;
+  justify-content: center;
+  padding-inline: 42px;
+  text-align: center;
+}
+
+.linktree-menu a strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.linktree-emoji {
+  font: 1.05rem/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.linktree-menu a .linktree-arrow {
+  position: absolute;
+  right: 17px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .linktree-profile { animation: rise 420ms ease-out both; }
+
+  .linktree-menu a { animation: rise 350ms ease-out var(--entrance-delay, 90ms) backwards; }
+  .linktree-menu a:nth-child(2) { --entrance-delay: 130ms; }
+  .linktree-menu a:nth-child(3) { --entrance-delay: 170ms; }
+  .linktree-menu a:nth-child(4) { --entrance-delay: 210ms; }
+  .linktree-menu a:nth-child(5) { --entrance-delay: 250ms; }
+  .linktree-menu a:nth-child(6) { --entrance-delay: 290ms; }
+  .linktree-menu a:nth-child(7) { --entrance-delay: 330ms; }
+  .linktree-menu a:nth-child(8) { --entrance-delay: 370ms; }
+  .linktree-menu a:nth-child(9) { --entrance-delay: 410ms; }
+  .linktree-menu a:nth-child(10) { --entrance-delay: 450ms; }
+
+  .linktree-profile:focus-within,
+  .linktree-menu a:focus-visible {
+    animation: none;
+  }
+
+  .linktree-emoji,
+  .linktree-arrow {
+    transition: transform 160ms ease-out;
+  }
+
+  .linktree-menu a:is(:hover, :focus-visible) .linktree-emoji {
+    transform: translateY(-2px) rotate(-8deg) scale(1.12);
+  }
+
+  .linktree-menu a:is(:hover, :focus-visible) .linktree-arrow {
+    transform: translate(2px, -2px);
+  }
+}

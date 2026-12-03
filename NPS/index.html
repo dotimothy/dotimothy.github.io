@@ -1,46 +1,72 @@
-<!--- TheDoVlog's NPS Blogs --->
-<!--- Author: Timothy Do --->
-
-<!DOCTYPE html>
-
-<html>
-
-<base target="_blank">
-
+<!doctype html>
+<html lang="en">
 <head>
-	<link rel="stylesheet" href="../assets/css/page-transitions.css">
-	<title>TheDoVlogs (Timothy's) Series: Exploring National Parks</title>
-	<meta charset='UTF-8'>
-	<link rel="stylesheet" href="./assets/nps.css"/>
-	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌎</text></svg>">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13271e">
+  <title>NPS</title>
+  <link rel="icon" href="assets/pine.png">
+  <link rel="stylesheet" href="assets/page-transitions.css">
+  <link rel="stylesheet" href="assets/nps.css">
+  <link rel="stylesheet" href="assets/trail.css">
+  <link rel="stylesheet" href="assets/inspector.css">
+  <script type="module" src="assets/inspector.js"></script>
 </head>
+<body class="landing">
+<main>
+<section class="park-world" id="trail" aria-label="Interactive national park trail">
+  <div id="terrain"></div>
+  <header class="trail-top">
+    <details id="trail-tools">
+      <summary>Menu</summary>
+      <nav class="menu-panel" aria-label="Visitor center">
+        <a class="journal-action" href="journal.html">Browse journals</a>
+        <button type="button" data-inspector>AI inspector</button>
+        <button id="camera-view" type="button" aria-pressed="false" hidden>Third-person view</button>
+        <a id="flat-trail" href="trail-2d.html">Explore in 2D</a>
+        <div class="trail-controls" hidden>
+          <label for="stop-select">Travel to a park</label>
+          <select id="stop-select"></select>
+          <p id="stop-caption"></p>
+          <div class="tool-buttons">
+            <button id="open-map" aria-haspopup="dialog">Map</button>
+            <button id="flight" aria-pressed="false">Fly</button>
+            <button id="next-stop">Next stop</button>
+            <button id="sound" aria-pressed="false">Sound off</button>
+            <button id="look" hidden>Mouse look</button>
+            <button id="gate-reset">Entrance</button>
+          </div>
+          <div class="altitude" hidden><button data-lift="1">Fly higher</button><button data-lift="-1">Fly lower</button></div>
+          <p class="directions">WASD to move · Drag to look · Shift to run · F to fly · V to change view · Enter to inspect a nearby sign.</p>
+          <p class="touch-directions">Drag on the left to walk and on the right to look. Tap a sign to inspect it.</p>
+        </div>
+        <a href="postcard.html">Postcards</a>
+        <a href="game/">Alpha code game</a>
+        <a id="park-chat" data-portfolio="/?ask=parks#interests" href="../?ask=parks#interests">Ask Timothy</a>
+        <a data-portfolio="/" href="../">Main portfolio</a>
+      </nav>
+    </details>
+  </header>
+  <button id="inspect-stop" aria-haspopup="dialog" hidden>Open field note</button>
+  <div class="arrival">
+    <p class="trail-label">National Parks</p>
+    <h1 aria-label="NPS"><span id="typed-title" aria-hidden="true">NPS</span></h1>
+    <p class="arrival-sub">A Field Journal by Timorthy Do</p>
+    <p class="gate-hint"><span>Walk in with W or ↑</span><span>Drag up on the left to walk in</span></p>
+    <div class="trail-actions">
+      <a id="enter-trail" href="trail-2d.html">ENTER THE PARK</a>
+      <a href="journal.html">BROWSE JOURNALS</a>
+    </div>
+  </div>
+  <dialog id="field-note" aria-labelledby="field-title"><form method="dialog"><button>Back to trail</button></form>
+    <img id="field-photo" alt=""><div class="note-copy"><p class="kicker" id="field-label"></p><h2 id="field-title"></h2><p id="field-text"></p><a id="read-stop">Full journal</a> <button type="button" data-inspector>AI inspector</button></div>
+  </dialog>
+  <dialog id="park-map" aria-labelledby="map-title"><header><h2 id="map-title">Trail map</h2><form method="dialog"><button>Close</button></form></header><div class="map-body"><canvas width="288" height="447" aria-label="Map of the eight journal stops and your current location"></canvas><div><p>Choose a stop to travel there.</p><ol></ol></div></div></dialog>
 
-<body>
-	<h1>🦅<a href="https://timothydo.me/TheDoVlogs">TheDoVlogs</a> (Timothy's) Series: Exploring U.S. National Parks 🦅</h1>
-	
-	<figure>
-		  <a href="./pictures/favorite.jpg"><img id="favorite" class="inline"  src="./pictures/favorite.jpg"></img></a><br>
-		  <figcaption>Smiling at Bryce Canyon (~08/2021)</figcaption>
-	</figure>
-
-	<p class="inline">Welcome aboard my journey on exploring as many U.S. National Parks as I can! As an Eagle Scout alumni & recent college graduate, exploring these parks seems so second nature to me. During my youthful years, I've got to hike and appreciate the habitats open-mindedly. With the addition of the Junior Ranger program, I recently started to take these leisure opportunities more seriously to learn more about their historical significance. With some motivation and competition, my lifetime goal (although ambitious), is to earn all National Park Service (NPS) Junior Ranger Badges & Passport Cancellations in the United States! I am excited to share these experiences and have this gratifying blog site serve as an inspiration to this nation's future Junior Rangers. </p>
-	
-	<h2>🌄 Recent NPS Adventures 🏞️ </h2>
-	<div id="visited"></div>
-	<div id="recent"></div>
-
-	<h2><a onclick="promptRecent()">📰 ⬅️ Click Here!</a></h2>
-	<h2>Checkout the <a href="./postcard.html">📰 Postcard Wall! 📰</a></h2>
-	<h2>🎮 Play the <a href="./game/index.html">Alpha Code Game! 🕹️</a></h2>
-
+</section>
+</main>
+<script defer src="assets/arrival.js"></script>
+<script type="module" src="assets/nps.js"></script>
+<script src="assets/portfolio-links.js"></script>
 </body>
-
-<footer>
-	<h2>Made for the 🌎 by <a href="https://timothydo.me">Timothy Do</a></h2>
-	<h1 id="toGame" onclick="toGame()">🎮</h1>
-</footer>
-
-<script src="./assets/dictionary.js"></script>
-<script src="./assets/nps.js"></script>
-
 </html>

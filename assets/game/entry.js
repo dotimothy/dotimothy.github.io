@@ -1,3 +1,4 @@
+import { stops as parkStops, parkOverview } from '../../NPS/assets/trail-stops.js';
 import { defaults, models, replyLimits, speechModel } from './chat-config.js';
 import { deleteAllModels, deleteModel, downloadModel, isStorageQuotaError, modelInventory, withModelStorageLock, withModelStorageLocks } from './chat-storage.js';
 import { setupChatVoice } from './chat-voice.js';
@@ -74,7 +75,7 @@ const education = [...document.querySelector('#about .facts dd:last-child').chil
 const persona = [
   'Reply in the first person as Timothy Do, using “I” and “my”. Sound friendly, direct, and curious.',
   'The facts below are from the public portfolio. If they directly answer the question, repeat them in the first person. Use only details in the facts.',
-  'If a fact is missing, say you haven’t shared it on the site. Keep the answer to one or two sentences.',
+  'Answer only what was asked. When the facts answer the question, end after that answer. When they do not answer it, say the requested detail is missing. Keep replies to one or two sentences.',
   'Use Markdown for useful formatting and LaTeX delimiters for math.',
 ].join(' ');
 const background = [
@@ -87,7 +88,12 @@ const sections = [...document.querySelectorAll(
   '#about .panel p, #about .skills, #experience .entry-main, #interests article, #contact .contact-note, #contact .links li'
 )].map((element) => element.textContent.replace(/\s+/g, ' ').trim());
 
+const parkFacts = parkStops.map(stop =>
+  `${stop.name} — ${stop.label}. ${stop.note} Journal: [${stop.name}](/NPS/blogs/${stop.id}.html).`
+);
+const parkNames = parkStops.map(stop => stop.name).join(', ');
 const facts = [
+  ...parkFacts,
   ...sections,
   ...window.PROJECTS.map(({ title, year, blurb, tags }) => `${title} (${year}). ${blurb} Tools: ${tags.join(', ')}.`),
 ];
@@ -96,6 +102,7 @@ const history = [];
 let worker;
 let answer;
 let pendingQuestion;
+let parkSource;
 let inventory;
 let downloadController;
 let storageTarget;
@@ -122,6 +129,18 @@ function relevantFacts(question, previousQuestion = '') {
   }
   if (/\b(where (?:does|do) .*work|current (?:job|role|employer)|(?:his|your|timothy['’]s) (?:job|role|employer))\b/i.test(question)) {
     return profile;
+  }
+  const parkQuery = question.toLowerCase().replace(/[’']/g, '');
+  const named = parkStops.flatMap((stop, index) =>
+    parkQuery.includes(stop.name.toLowerCase().replace(/[’']/g, '')) ? [parkFacts[index]] : []
+  );
+  if (named.length) return named.join('\n') + '\nThese are details from my published park journals.';
+  if (/\b(?:parks?|nps|junior ranger|passport|postcards?)\b/i.test(question)) {
+    const parkTerms = parkQuery.match(/[a-z]{4,}/g) ?? [];
+    const ranked = parkFacts.map(fact => ({
+      fact, score: parkTerms.filter(term => fact.toLowerCase().includes(term)).length,
+    })).sort((a, b) => b.score - a.score);
+    return [parkOverview, 'My written journals cover ' + parkNames + '.', ...ranked.slice(0, 2).map(item => item.fact)].join('\n');
   }
   const words = new Set(question.toLowerCase().match(/[a-z0-9]+/g) ?? []);
   const common = new Set(['about', 'could', 'does', 'from', 'have', 'that', 'their', 'this', 'timothy', 'what', 'when', 'where', 'which', 'with', 'would']);
@@ -345,6 +364,12 @@ function finishAnswer(text, message) {
   const content = answer.parentElement;
   delete content.parentElement.dataset.pending;
   renderMessage(content, text);
+  if (parkSource && message === 'Reply ready.') {
+    const link = document.createElement('a');
+    link.href = parkSource.href;
+    link.textContent = parkSource.label;
+    content.parentElement.append(link);
+  }
   voice.addReadButton(content.parentElement, text, content);
   scroll.scrollTop = scroll.scrollHeight;
   state = 'ready';
@@ -839,10 +864,14 @@ form.addEventListener('submit', (event) => {
   status.textContent = apiConnection ? `Waiting for ${apiLabels[apiConnection.backend]}…` : 'Generating locally…';
   syncControls();
   const contextTurns = preferences.context ? history : [];
+  const evidence = relevantFacts(question, contextTurns.at(-2)?.content);
+  const sourceStop = parkStops.find(stop => evidence.startsWith(stop.name + ' — '));
+  parkSource = sourceStop ? { href: 'NPS/blogs/' + sourceStop.id + '.html', label: sourceStop.name + ' field notes' }
+    : evidence.startsWith(parkOverview) ? { href: 'NPS/', label: 'Explore the national parks trail' } : null;
   const messages = [
     {
       role: 'system',
-      content: `${persona}\n\nAbout Timothy:\n${background}\n\nPortfolio facts for this question:\n${relevantFacts(question, contextTurns.at(-2)?.content)}`,
+      content: `${persona}\n\nAbout Timothy:\n${background}\n\nPortfolio facts for this question:\n${evidence}`,
     },
     ...contextTurns,
     { role: 'user', content: question },
@@ -853,3 +882,12 @@ form.addEventListener('submit', (event) => {
 
 syncSettings();
 refreshStorage();
+
+// The park trail opens the same portfolio chat and leaves submission to the visitor.
+const parkParams = new URLSearchParams(location.search);
+if (parkParams.get('ask') === 'parks' && !launch.hidden) {
+  const stop = parkStops.find(item => item.id === parkParams.get('stop'));
+  launch.click();
+  input.value = stop ? `What did you do at ${stop.name}?` : 'Which parks are in your field journal?';
+  input.focus();
+}
