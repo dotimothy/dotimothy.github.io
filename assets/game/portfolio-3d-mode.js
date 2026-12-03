@@ -80,6 +80,7 @@ function show(focus = false) {
 }
 
 function fallback() {
+  window.dispatchEvent(new Event('explore-unavailable'));
   scene?.dispose();
   scene = undefined;
   document.body.classList.remove('world-enhanced');
@@ -141,6 +142,7 @@ try {
   const { mountPortfolio3D } = await import('./portfolio-3d.js');
   scene = mountPortfolio3D(stage, {
     onNavigate: go,
+    onFirstFrame: () => window.dispatchEvent(new Event('explore-rendered')),
     onError: fallback,
     cardFor,
   });

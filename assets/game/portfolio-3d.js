@@ -131,11 +131,12 @@ function addPlaza(scene) {
   return map;
 }
 
-function portalWindow(geometry, tint, thumbnail) {
+function portalWindow(geometry, tint, thumbnail, grain) {
   return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: {
       tint: { value: new THREE.Color(tint) },
       thumbnail: { value: thumbnail },
+      grain: { value: grain },
       photoAspect: { value: 1.5 },
       time: { value: 0 },
       highlight: { value: 0 },
@@ -151,6 +152,7 @@ function portalWindow(geometry, tint, thumbnail) {
     fragmentShader: `
       uniform vec3 tint;
       uniform sampler2D thumbnail;
+      uniform sampler2D grain;
       uniform float photoAspect;
       uniform float time;
       uniform float highlight;
@@ -161,15 +163,23 @@ function portalWindow(geometry, tint, thumbnail) {
         float radiance = exp(-1.8 * length(vec2(p.x * 1.9, p.y * 0.60)));
         float bands = sin(panel.y * 5.0 - panel.x * 3.5 + time * 0.85) * 0.5 + 0.5;
         float edges = pow(abs(panel.x) / 0.90, 3.0);
-        vec3 color = vec3(0.013, 0.020, 0.043)
-          + tint * (0.03 + radiance * (0.28 + highlight * 0.30) + bands * 0.06 + edges * 0.09);
-        vec2 card = (panel - vec2(0.0, 2.46)) / vec2(1.32, .70);
-        float edge = max(abs(card.x), abs(card.y));
-        if (edge < .53) {
-          float aspect = 1.32 / .70;
-          vec2 crop = min(vec2(1.0), vec2(aspect / photoAspect, photoAspect / aspect));
-          vec3 photo = texture2D(thumbnail, vec2(.5) + card * crop).rgb;
-          color = mix(photo, vec3(.62, .42, .15), smoothstep(.49, .51, edge));
+        vec2 woodUV = vec2(panel.x / 1.86 + .5, (panel.y - .24) / 2.84);
+        vec3 wood = texture2D(grain, woodUV).rgb;
+        vec3 color = wood * vec3(.96, .74, .50) + vec3(.012, .009, .007)
+          + tint * (.025 + radiance * (.07 + highlight * .15) + bands * .025 + edges * .06);
+        // Recessed panels below the print catch light along their bevels.
+        vec2 molding = abs(vec2(abs(panel.x) - .41, panel.y - .90)) - vec2(.31, .46);
+        float bevel = max(molding.x, molding.y);
+        color *= mix(.68, 1.0, smoothstep(-.022, .0, bevel));
+        color += vec3(.20, .12, .047) * (1.0 - smoothstep(.003, .014, abs(bevel)));
+        // Inscribe the whole image in the rectangle below the curved crown.
+        vec2 size = vec2(min(1.48, 1.04 * photoAspect), min(1.04, 1.48 / photoAspect));
+        vec2 local = panel - vec2(0.0, 2.09);
+        vec2 outside = abs(local) - .5 * size;
+        float border = max(outside.x, outside.y);
+        if (border <= .025) {
+          if (border > 0.0) color = mix(vec3(.23,.13,.055), vec3(.67,.45,.18), smoothstep(.0,.016,border));
+          else color = texture2D(thumbnail, local / size + .5).rgb;
         }
         if (opening > 0.0) {
           float radius = length(p * vec2(1.0, .68));
@@ -184,7 +194,7 @@ function portalWindow(geometry, tint, thumbnail) {
   }));
 }
 
-export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {}) {
+export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame, cardFor } = {}) {
   const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' });
   const canvas = renderer.domElement;
   canvas.className = 'portfolio-3d-canvas';
@@ -264,6 +274,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
     interests: 'album/photography.jpg', contact: 'album/uclagrad.jpg',
   };
   const loader = new THREE.TextureLoader();
+  const doorGrain = loader.load(new URL('./img/door-grain.webp', import.meta.url).href, refresh);
+  doorGrain.colorSpace = THREE.SRGBColorSpace;
+  doorGrain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const doorMetal = brass.clone();
+  doorMetal.bumpMap = doorGrain;
+  doorMetal.bumpScale = .015;
   const portals = sections.map(({ id, label, color }, index) => {
     const stand = new THREE.Group();
     placeAirgate(stand, index);
@@ -273,7 +289,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
     const edge = new THREE.Mesh(edgeGeometry, brass);
     edge.position.y = 0.037;
     edge.rotation.y = Math.PI / 8;
-    const doorway = new THREE.Mesh(archGeometry, brass);
+    const doorway = new THREE.Mesh(archGeometry, doorMetal);
     const inlay = new THREE.Mesh(inlayGeometry, new THREE.MeshStandardMaterial({
       color: 0xffd49a, emissive: color, emissiveIntensity: 0.43, roughness: 0.44, metalness: 0.40,
     }));
@@ -284,15 +300,15 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
       refresh();
     });
     photo.colorSpace = THREE.SRGBColorSpace;
-    const panel = portalWindow(windowGeometry, color, photo);
+    const panel = portalWindow(windowGeometry, color, photo, doorGrain);
     panel.position.z = 0.052;
     const orb = makeRelic(id, color, brass);
-    orb.position.set(0, 1.65, 0.45);
+    orb.position.set(0, .92, .45);
     const hit = new THREE.Mesh(hitGeometry, hitMaterial);
     hit.position.set(0, 1.65, 0.25);
     hit.userData.id = id;
     const halo = new THREE.Mesh(orbit, brass);
-    halo.position.set(0, 1.72, .42);
+    halo.position.set(0, .93, .42);
     halo.rotation.set(.24, .28, .21);
     const keystone = new THREE.Mesh(crown, inlay.material);
     keystone.scale.set(.84, 1.9, .9);
@@ -809,7 +825,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
       panel.material.uniforms.time.value = time;
       panel.material.uniforms.highlight.value = active ? 1 : 0;
       orb.rotation.set(.05, .36 * Math.sin(time * .52 + index), .035 * Math.sin(time * .75 + index));
-      orb.position.y = 1.70 + 0.13 * Math.sin(time * 1.25 + index);
+      orb.position.y = .92 + .045 * Math.sin(time * 1.25 + index);
       orb.scale.setScalar(active ? 1.14 : 1);
       projected.copy(nameplate.position);
       stand.localToWorld(projected).project(camera);
@@ -819,6 +835,10 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
       link.style.top = ((1 - projected.y) * 50).toFixed(2) + '%';
     });
     renderer.render(scene, camera);
+    if (onFirstFrame) {
+      onFirstFrame();
+      onFirstFrame = null;
+    }
   }
 
   function needsFrames() {
@@ -1017,6 +1037,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, cardFor } = {
     veil.style.opacity = 0;
     key.shadow.dispose();
     groundTexture.dispose();
+    doorGrain.dispose();
     portals.forEach(({ panel }) => panel.material.uniforms.thumbnail.value.dispose());
     traveler.dispose();
     portals.forEach(portal => portal.plaque.dispose());

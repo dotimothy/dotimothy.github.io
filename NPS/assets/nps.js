@@ -304,6 +304,7 @@ function start(renderer) {
       }
     }
   }
+  let firstFrame=true;
   function render(now){
     frame=0;
     const dt=Math.min(.09,(now-last)/1000);last=now;
@@ -355,6 +356,10 @@ function start(renderer) {
       renderer.shadowMap.needsUpdate=true;
     }
     renderer.render(world,camera);
+    if(firstFrame){
+      firstFrame=false;
+      window.dispatchEvent(new Event('explore-rendered'));
+    }
     if(travel||keys.size||side||forward||vertical)wake();
     else if(entered && z < -32 && z > -139 && !reduced.matches && !field.open && !mapDialog.open && !document.hidden) {
       clearTimeout(tideTimer);

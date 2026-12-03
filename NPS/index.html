@@ -9,10 +9,15 @@
   <link rel="stylesheet" href="assets/page-transitions.css">
   <link rel="stylesheet" href="assets/nps.css">
   <link rel="stylesheet" href="assets/trail.css">
+  <link rel="stylesheet" href="assets/explore-splash.css">
   <link rel="stylesheet" href="assets/inspector.css">
   <script type="module" src="assets/inspector.js"></script>
 </head>
 <body class="landing">
+<dialog id="explore-splash" data-trail aria-labelledby="explore-heading">
+  <div class="explore-door"><p>National parks</p><h2 id="explore-heading" tabindex="-1" autofocus>Entering the park</h2><a href="trail-2d.html">Return to 2D</a></div>
+</dialog>
+<script src="assets/explore-splash.js"></script>
 <main>
 <section class="park-world" id="trail" aria-label="Interactive national park trail">
   <div id="terrain"></div>

@@ -63,6 +63,7 @@ function showStop(i) {
   document.querySelector('#flat-note').textContent=stop.note;
   const image=document.querySelector('#flat-photo');
   image.src='assets/scenes/'+stop.id+'.webp';image.alt='Journal photograph from '+stop.name;
+  document.querySelector('#flat-explore').href='index.html?from=2d&park='+stop.id;
   document.querySelector('#flat-story').href='blogs/'+stop.id+'.html';
   for(const button of document.querySelectorAll('[data-inspector]'))button.dataset.stop=stop.id;
   const url=new URL(location.href);url.searchParams.set('park',stop.id);
