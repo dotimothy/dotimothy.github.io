@@ -211,7 +211,6 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const key = new THREE.DirectionalLight(0xffdcaf, 2.2);
   key.position.set(-14, 29, 17);
   scene.add(key);
-  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -347,8 +346,42 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const selectable = [...hits, ...portals.map(portal => portal.plaque.face)];
   const events = new AbortController();
   const { signal } = events;
+  const graphics = document.querySelector('#world-graphics');
+  const quality = document.querySelector('#world-quality');
+  const shadows = document.querySelector('#world-shadows');
+  const fps = document.querySelector('#world-fps');
+  const presets = {
+    low: { density: .75, pixels: 1200000 },
+    balanced: { density: 1.5, pixels: 3000000 },
+    high: { density: 3, pixels: 6000000 },
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem('portfolio-3d-graphics'));
+    if (saved && Object.hasOwn(presets, saved.quality)) quality.value = saved.quality;
+    if (typeof saved?.shadows === 'boolean') shadows.checked = saved.shadows;
+  } catch { /* Graphics settings also work without storage. */ }
+  renderer.shadowMap.enabled = shadows.checked;
+  graphics.addEventListener('change', () => {
+    renderer.shadowMap.enabled = shadows.checked;
+    renderer.shadowMap.needsUpdate = true;
+    try {
+      localStorage.setItem('portfolio-3d-graphics', JSON.stringify({quality: quality.value, shadows: shadows.checked}));
+    } catch { /* Keep the current session's selection. */ }
+    resize();
+  }, { signal });
+  let measuredFrames = 0, sampleStart = performance.now(), fpsTimer;
+  function sampleFPS() {
+    const now = performance.now();
+    if (!document.hidden) fps.textContent = Math.round(1000 * measuredFrames / (now - sampleStart)) + ' FPS';
+    measuredFrames = 0;
+    sampleStart = now;
+  }
+  document.addEventListener('visibilitychange', () => {
+    measuredFrames = 0;
+    sampleStart = performance.now();
+  }, {signal});
   const zoomBar = document.querySelector('#world-zoom');
-  const [zoomOut, zoomReset, zoomIn] = zoomBar.querySelectorAll('button');
+  const [zoomOut, zoomIn, zoomReset, centerMap] = zoomBar.querySelectorAll('button');
   const pan = new THREE.Vector3();
 
   let drag = null;
@@ -365,6 +398,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     refresh();
   }
   zoomOut.addEventListener('click', () => setZoom(mapZoom / 1.2), { signal });
+  centerMap.addEventListener('click', () => { pan.set(0, 0, 0); refresh(); }, { signal });
   zoomIn.addEventListener('click', () => setZoom(mapZoom * 1.2), { signal });
   zoomReset.addEventListener('click', () => { pan.set(0, 0, 0); setZoom(1); }, { signal });
   container.addEventListener('wheel', event => {
@@ -392,6 +426,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const veil = document.querySelector('#portal-passage');
   const caption = document.querySelector('#portal-caption');
   const lookButton = document.querySelector('#world-look');
+  const recenter = document.querySelector('#world-recenter');
+  recenter.addEventListener('click', () => { controller.recenter(); refresh(); }, {signal});
   const speedButton = document.querySelector('#world-speed');
   const jumpButton = document.querySelector('#world-jump');
   const padHint = document.querySelector('#pad-hint');
@@ -489,17 +525,16 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function setFlight(active, direction, keepView = false, cameraPitch = 0) {
     controller.reset(keepView ? undefined : direction + Math.PI, cameraPitch);
     flying = active;
-    lookButton.hidden = !canvas.requestPointerLock || !matchMedia('(any-pointer: fine)').matches;
     jumpButton.textContent = active ? 'Ascend' : 'Jump';
     padHint.textContent = active ? 'L Stick to Fly · R Stick to Look · A/B Up/Down · X to Land · RT to Boost · Y to Enter'
       : 'L Stick to Move · R Stick to Look · A to Jump · X to Fly · RT to Sprint · Y to Enter';
     speedButton.textContent = active ? 'Boost' : 'Sprint';
     nearest = null;
-    nearestButton.hidden = true;
+    nearestButton.disabled = true;
     flyButton.textContent = active ? 'Land' : 'Fly';
     flyButton.title = active ? 'Land on the Plaza' : 'Fly Through Space';
     chart.hidden = false;
-    descendButton.hidden = !active;
+    descendButton.disabled = !active;
     chart.disabled = false;
     walkHint.textContent = active ? flightHint : mapHint;
     touchHint.textContent = 'Drag to Look';
@@ -537,7 +572,9 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     walkHint.textContent = mapOpen ? 'Arrows to Pan · + / − to Zoom · 0 to Reset · M to Resume'
       : flying ? flightHint : mapHint;
     touchHint.textContent = mapOpen ? 'Drag to Pan' : 'Drag to Look';
-    for (const button of [descendButton, speedButton, jumpButton, lookButton, ...walkBar.querySelectorAll('[data-dir]')]) {
+    descendButton.disabled = mapOpen || !flying;
+    lookButton.disabled = mapOpen || !canvas.requestPointerLock || !matchMedia('(any-pointer: fine)').matches;
+    for (const button of [recenter, speedButton, jumpButton, ...walkBar.querySelectorAll('[data-dir]')]) {
       button.disabled = mapOpen;
     }
   }
@@ -682,7 +719,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     if (mapOpen) toggleMap();
     const passage = createPassage(portal, pawn, camera);
     move = { id, start: performance.now(), passage };
-    nearestButton.hidden = true;
+    nearestButton.disabled = true;
     chart.disabled = true;
     container.classList.add('entering-portal');
     traveler.glide(true);
@@ -759,10 +796,9 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
         if (distance < closest) { nearest = portal; closest = distance; }
       }
     }
-    nearestButton.hidden = !nearest || mapOpen || exhibitOpen || Boolean(move);
-    if (nearest && nearestButton.textContent !== 'Enter ' + nearest.link.textContent) {
-      nearestButton.textContent = 'Enter ' + nearest.link.textContent;
-    }
+    nearestButton.disabled = !nearest || mapOpen || exhibitOpen || Boolean(move);
+    const enterLabel = nearest ? 'Enter ' + nearest.link.textContent : 'Enter Portal';
+    if (nearestButton.textContent !== enterLabel) nearestButton.textContent = enterLabel;
     lastTime = now;
     if (move) {
       const progress = motion.matches ? 1 : THREE.MathUtils.clamp((now - move.start) / move.passage.duration, 0, 1);
@@ -835,6 +871,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       link.style.top = ((1 - projected.y) * 50).toFixed(2) + '%';
     });
     renderer.render(scene, camera);
+    measuredFrames++;
     if (onFirstFrame) {
       onFirstFrame();
       onFirstFrame = null;
@@ -885,8 +922,9 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     // Render at display density, with a pixel budget for large high-DPI windows.
-    const budgetRatio = Math.sqrt(6000000 / (width * height));
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 3, Math.max(1, budgetRatio));
+    const preset = presets[quality.value];
+    const budgetRatio = Math.sqrt(preset.pixels / (width * height));
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, preset.density, budgetRatio);
     renderer.setDrawingBufferSize(width, height, pixelRatio);
     ready = true;
     draw(performance.now());
@@ -1033,6 +1071,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     container.classList.remove('entering-portal');
     chart.hidden = zoomBar.hidden = true;
     walkBar.hidden = true;
+    graphics.hidden = fps.hidden = true;
+    clearInterval(fpsTimer);
     caption.textContent = '';
     veil.style.opacity = 0;
     key.shadow.dispose();
@@ -1049,6 +1089,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
 
   try {
     container.append(canvas, ...portals.map(({ link }) => link));
+    graphics.hidden = fps.hidden = false;
+    fpsTimer = setInterval(sampleFPS, 1000);
     observer.observe(container);
     selection.observe(container, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
     resize();
@@ -1117,7 +1159,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       for (const animation of veil.getAnimations()) animation.cancel();
       if (reveal) veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
       nearest = null;
-      nearestButton.hidden = true;
+      nearestButton.disabled = true;
       walkBar.hidden = chart.hidden = exhibitOpen;
       chart.disabled = false;
       pawn.visible = !exhibitOpen;

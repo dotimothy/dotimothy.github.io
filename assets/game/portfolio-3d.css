@@ -54,15 +54,28 @@
 .menu-panel button[aria-pressed="true"] { background: #e1c78c; color: #151a2d; }
 .menu-panel button:disabled { opacity: .45; cursor: default; }
 #flight-destination { width: 100%; }
-#world-walk, .menu-actions, #world-exhibit nav, #world-zoom, .walk-pad {
+#world-walk, .menu-actions, #world-exhibit nav {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
 #world-walk, #world-zoom { margin-top: 10px; }
 #world-walk span, #reading-keys { flex-basis: 100%; color: #e0d3b5; font-size: .78rem; }
 #world-walk button { touch-action: none; user-select: none; }
+#world-walk { display: grid; }
+.action-grid, .walk-pad, #world-zoom, .menu-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.menu-actions:has(#world-map:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .walk-pad, .touch-hint { display: none; }
+#world-walk button:disabled { color: #cad0dc; border-color: #4d5362; background: #202635; }
+#world-graphics { margin: 12px 0 0; padding: 8px 10px; border: 1px solid #645c49; }
+#world-graphics legend { padding-inline: 5px; font-size: .85rem; }
+#world-graphics label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
+#world-quality { flex: 1; }
+#world-fps {
+  position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  padding: 5px 8px; border-radius: 4px; color: #ffe6ae; background: #10192bdc;
+  font: 600 .75rem ui-monospace, monospace; pointer-events: none;
+}
 @media (pointer: coarse), (max-width: 700px) {
-  .walk-pad { display: flex; flex-basis: 100%; }
+  .walk-pad { display: grid; }
   .walk-pad button, #world-zoom button { min-width: 44px; }
   .walk-hint { display: none; }
   .touch-hint { display: inline; }

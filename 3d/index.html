@@ -16,6 +16,7 @@
 <script src="../NPS/assets/explore-splash.js"></script>
 <main class="world">
     <div id="world-stage" aria-label="Interactive 3D portfolio">
+      <span id="world-fps" aria-live="off" hidden>— FPS</span>
       <div id="portal-passage" aria-hidden="true"></div>
       <div id="portal-caption" role="status"></div>
     </div>
@@ -36,19 +37,30 @@
             <button data-dir="down" aria-label="Walk backward">↓</button>
             <button data-dir="right" aria-label="Walk right">→</button>
           </div>
-          <button id="world-look" type="button" aria-pressed="false" hidden>Mouse Look</button>
-          <button type="button" id="world-overview" aria-pressed="false">Map</button>
-          <button id="world-speed" type="button" aria-pressed="false">Sprint</button>
-          <button id="world-jump" data-vertical="rise" type="button">Jump</button>
-          <button id="flight-descend" data-vertical="lower" type="button" hidden>Descend</button>
-          <button id="world-flight" type="button" title="Fly Through Space">Fly</button>
-          <button id="world-interact" hidden>Enter</button>
+          <div class="action-grid">
+            <button id="world-overview" type="button" aria-pressed="false">Map</button>
+            <button id="world-flight" type="button" title="Fly Through Space">Fly</button>
+            <button id="world-speed" type="button" aria-pressed="false">Sprint</button>
+            <button id="world-jump" data-vertical="rise" type="button">Jump</button>
+            <button id="world-look" type="button" aria-pressed="false">Mouse Look</button>
+            <button id="world-recenter" type="button">Recenter</button>
+            <button id="flight-descend" data-vertical="lower" type="button" disabled>Descend</button>
+            <button id="world-interact" type="button" disabled>Enter Portal</button>
+          </div>
         </div>
         <div id="world-zoom" role="group" aria-label="Map zoom" hidden>
           <button type="button" aria-label="Zoom out">−</button>
-          <button type="button" aria-label="Reset map zoom and pan" title="Reset Zoom and Pan">100%</button>
           <button type="button" aria-label="Zoom in">+</button>
+          <button type="button" aria-label="Reset map zoom and pan" title="Reset Zoom and Pan">100%</button>
+          <button type="button">Center Map</button>
         </div>
+        <fieldset id="world-graphics" hidden>
+          <legend>Graphics</legend>
+          <label>Quality <select id="world-quality">
+            <option value="low">Performance</option><option value="balanced">Balanced</option><option value="high" selected>High</option>
+          </select></label>
+          <label><input id="world-shadows" type="checkbox" checked> Dynamic shadows</label>
+        </fieldset>
         <article id="world-exhibit" class="world-alternative" hidden>
           <h2 tabindex="-1"></h2>
           <img id="world-thumbnail" alt="">

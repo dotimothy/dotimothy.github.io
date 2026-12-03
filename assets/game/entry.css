@@ -1,6 +1,6 @@
 .site-splash {
   --title-fade: 260ms;
-  --door-swing: 880ms;
+  --door-swing: 920ms;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -17,7 +17,7 @@
 }
 .site-splash[open] { display: block; }
 .site-splash::backdrop { background: transparent; }
-.site-splash:not(.is-opening)::backdrop { background: #030612; }
+
 .splash-arrival {
   position: absolute;
   inset: 0;
@@ -28,37 +28,30 @@
   isolation: isolate;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-splash[open]:not(.is-opening) .splash-arrival {
-    animation: splash-arrive 850ms 720ms cubic-bezier(.2, .7, .3, 1) both;
+  .site-splash[open] .splash-arrival {
+    animation: splash-arrive 540ms cubic-bezier(.2, .7, .3, 1) both;
   }
 }
 @keyframes splash-arrive {
-  0% { opacity: 0; transform: translateY(-2vh) scale(1.04); }
+  0% { opacity: 0; transform: scale(.97); }
   100% { opacity: 1; transform: none; }
 }
 .splash-flight {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  visibility: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 46%, #233862, #0b132c 42%, #030612 78%);
+  background: radial-gradient(ellipse at 50% 47%, #36588755, transparent 55%),
+    linear-gradient(#060d2099, #080c1dbb), url("img/scene/title-1100.avif") center / cover, #060b19;
 }
 .splash-flight canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (prefers-reduced-motion: no-preference) {
-  .site-splash[open]:not(.is-opening) .splash-flight {
-    visibility: visible;
-    animation: flight-to-doors 1570ms ease both;
-  }
-}
-@keyframes flight-to-doors {
-  0% { opacity: 0; }
-  18%, 56% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
+.site-splash.is-opening .splash-flight {
+  opacity: 0;
+  transition: opacity 640ms ease-in-out calc(var(--title-fade) + var(--door-swing) - 220ms);
 }
 .splash-doors {
   position: absolute;
-  inset: 0;
+  inset: max(6px, 3vh) max(8px, calc((100% - 65rem) / 2), 5vw);
   display: flex;
   perspective: 1100px;
   pointer-events: none;
@@ -104,41 +97,6 @@
 }
 .site-splash.is-opening .splash-door--left { transform: rotateY(-100deg); }
 .site-splash.is-opening .splash-door--right { transform: rotateY(100deg); }
-.splash-stardust {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transition: opacity 360ms ease-out;
-}
-.splash-stardust::before, .splash-stardust::after {
-  content: "";
-  position: absolute;
-  inset: -48px;
-  background-repeat: repeat;
-}
-.splash-stardust::before {
-  background-image:
-    radial-gradient(circle at 14% 28%, #ffe4a9 1px, transparent 3px),
-    radial-gradient(circle at 39% 72%, #ffe4a9 1px, transparent 2px),
-    radial-gradient(circle at 86% 34%, #fff7dc 1px, #f8cd6838 3px, transparent 6px),
-    radial-gradient(circle at 66% 91%, #f8cd68 1px, transparent 3px);
-  background-size: 239px 277px;
-  animation: stardust-drift 11s ease-in-out infinite alternate;
-}
-.splash-stardust::after {
-  background-image:
-    radial-gradient(circle at 27% 18%, #d9e6ff 1px, transparent 2px),
-    radial-gradient(circle at 74% 68%, #9cbcff 1px, transparent 2px),
-    radial-gradient(circle at 53% 29%, #d9e6ff 1px, transparent 3px),
-    radial-gradient(circle at 8% 86%, #9cbcff 1px, transparent 2px);
-  background-size: 163px 211px;
-  animation: stardust-drift 8s -4s ease-in-out infinite alternate-reverse;
-}
-.site-splash.is-opening .splash-stardust { opacity: 0; }
-@keyframes stardust-drift {
-  from { opacity: .25; transform: translate(-14px, 24px); }
-  to { opacity: .85; transform: translate(12px, -32px); }
-}
 .splash-content {
   position: relative;
   z-index: 1;
@@ -173,10 +131,9 @@
 }
 .splash-content p { margin: .5em 0 0; color: var(--ink); text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
-  .splash-stardust::before, .splash-stardust::after { animation: none; }
   .site-splash.is-opening .splash-content,
   .site-splash.is-opening .splash-door,
-  .site-splash.is-opening .splash-stardust { transition: none; }
+  .site-splash.is-opening .splash-flight { transition: none; }
 }
 body:has(.site-splash[open], .site-chat:modal, .chat-settings:modal) { overflow: hidden; }
 body:has(.site-chat[open]) .chat-launch { display: none; }
