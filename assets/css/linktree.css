@@ -21,8 +21,18 @@
 }
 
 .linktree-profile .wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
   font-size: clamp(2.25rem, 9vw, 3.6rem);
   white-space: normal;
+}
+
+.linktree-bolt {
+  flex: none;
+  color: var(--brass-hi);
+  font: 0.55em/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .linktree-profile .title-tag {
