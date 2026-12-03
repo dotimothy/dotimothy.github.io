@@ -1,4 +1,6 @@
 .site-splash {
+  --title-fade: 260ms;
+  --door-swing: 880ms;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -31,8 +33,7 @@
   }
 }
 @keyframes splash-arrive {
-  0% { opacity: 0; transform: translateY(-8vh) scale(1.14); }
-  72% { opacity: 1; transform: translateY(4px) scale(1.012); }
+  0% { opacity: 0; transform: translateY(-2vh) scale(1.04); }
   100% { opacity: 1; transform: none; }
 }
 .splash-flight {
@@ -70,7 +71,7 @@
   border: 2px solid #8d7145;
   box-shadow: inset 0 0 70px #03050bb0, inset 0 0 0 5px #090e1b,
     inset 0 0 0 7px #9e794554;
-  transition: transform 850ms cubic-bezier(.6, .05, .25, 1), opacity 300ms 550ms;
+  backface-visibility: hidden;
 }
 .splash-door--left { transform-origin: left center; }
 .splash-door--right { transform-origin: right center; background-position: right center; }
@@ -95,7 +96,12 @@
 }
 .splash-door--left::after { right: 14px; }
 .splash-door--right::after { left: 14px; }
-.site-splash.is-opening .splash-door { opacity: 0; }
+.site-splash.is-opening .splash-door {
+  opacity: 0;
+  transition:
+    transform var(--door-swing) cubic-bezier(.45, 0, .25, 1) var(--title-fade),
+    opacity 320ms ease-out calc(var(--title-fade) + var(--door-swing) - 320ms);
+}
 .site-splash.is-opening .splash-door--left { transform: rotateY(-100deg); }
 .site-splash.is-opening .splash-door--right { transform: rotateY(100deg); }
 .splash-stardust {
@@ -145,7 +151,11 @@
   background: #101729;
   border-block: 1px solid #a88a57;
 }
-.site-splash.is-opening .splash-content { animation: splash-exit 180ms 670ms ease both; pointer-events: none; }
+.site-splash.is-opening .splash-content {
+  opacity: 0;
+  transition: opacity var(--title-fade) ease-in-out;
+  pointer-events: none;
+}
 .splash-content img {
   display: block;
   width: clamp(44px, 14vmin, 124px);
@@ -162,12 +172,11 @@
   text-shadow: 0 4px 24px #000;
 }
 .splash-content p { margin: .5em 0 0; color: var(--ink); text-wrap: balance; }
-@keyframes splash-exit {
-  to { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .splash-stardust::before, .splash-stardust::after { animation: none; }
-  .site-splash.is-opening .splash-content { animation: none; }
+  .site-splash.is-opening .splash-content,
+  .site-splash.is-opening .splash-door,
+  .site-splash.is-opening .splash-stardust { transition: none; }
 }
 body:has(.site-splash[open], .site-chat:modal, .chat-settings:modal) { overflow: hidden; }
 body:has(.site-chat[open]) .chat-launch { display: none; }
