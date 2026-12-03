@@ -140,9 +140,6 @@
   .linktree-menu a:nth-child(5) { --entrance-delay: 250ms; }
   .linktree-menu a:nth-child(6) { --entrance-delay: 290ms; }
   .linktree-menu a:nth-child(7) { --entrance-delay: 330ms; }
-  .linktree-menu a:nth-child(8) { --entrance-delay: 370ms; }
-  .linktree-menu a:nth-child(9) { --entrance-delay: 410ms; }
-  .linktree-menu a:nth-child(10) { --entrance-delay: 450ms; }
 
   .linktree-profile:focus-within,
   .linktree-menu a:focus-visible {
