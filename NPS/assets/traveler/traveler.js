@@ -165,7 +165,7 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
     glide(active) {
       flightPhase = 0;
       pose.rotation.set(0, 0, 0);
-      pose.position.y = 0;
+      pose.position.set(0, 0, 0);
       for (const [i, side] of [-1, 1].entries()) {
         arms[i].rotation.set(active ? -.32 : 0, 0, side * (active ? .90 : .075));
         legs[i].rotation.set(active ? side * .07 : 0, 0, 0);
@@ -190,6 +190,7 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
         shortening = Math.min(shortening, .44 * (1 - Math.cos(legs[i].rotation.x)) + .468 * (1 - Math.cos(shin)));
       }
       pose.position.y = -shortening * (1 - air);
+      pose.position.z *= 1 - blend;
     },
     animateFlight(dt, sideways, forward, climb, boost, reducedMotion) {
       const reach = Math.min(1, Math.hypot(sideways, forward));
@@ -206,6 +207,26 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
         arms[i].rotation.z = THREE.MathUtils.lerp(arms[i].rotation.z, side * spread, blend);
         arms[i].rotation.x = THREE.MathUtils.lerp(arms[i].rotation.x, -.25 - .23 * climb + .08 * side * drift, blend);
         knees[i].rotation.x = THREE.MathUtils.lerp(knees[i].rotation.x, .16 + .23 * (1 - reach) + .08 * side * drift, blend);
+      }
+    },
+    poseSkyFlight(dt, air, reducedMotion) {
+      const travel = THREE.MathUtils.smoothstep(air.speed, .1, 8.5);
+      const blend = reducedMotion ? 1 : -Math.expm1(-12 * dt);
+      const headingTilt = Math.acos(THREE.MathUtils.clamp(air.climb, -1, 1));
+      const tilt = travel * THREE.MathUtils.lerp(.7 * Math.sin(headingTilt), headingTilt, air.boost);
+      pose.rotation.x += (tilt - pose.rotation.x) * blend;
+      pose.rotation.z += ((reducedMotion ? 0 : air.bank) - pose.rotation.z) * blend;
+      flightPhase += dt * 2.5;
+      const drift = reducedMotion ? 0 : Math.sin(flightPhase) * .06 * (1 - travel);
+      // Pitch about the waist to keep the head and trailing feet in frame.
+      pose.position.set(0, 1 - Math.cos(pose.rotation.x) + drift, -Math.sin(pose.rotation.x));
+      for (const [i, side] of [-1, 1].entries()) {
+        const leading = i === 1;
+        const arm = leading ? -2.85 * air.boost : .28 * travel;
+        arms[i].rotation.x += (arm - arms[i].rotation.x) * blend;
+        arms[i].rotation.z += (side * (.32 - .21 * air.boost) - arms[i].rotation.z) * blend;
+        legs[i].rotation.x += ((leading ? -.31 : .08) * (1 - air.boost) - legs[i].rotation.x) * blend;
+        knees[i].rotation.x += (.10 + (leading ? .48 : .20) * (1 - travel) - knees[i].rotation.x) * blend;
       }
     },
     stride(phase, jump = 0) {

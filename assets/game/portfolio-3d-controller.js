@@ -14,6 +14,8 @@ export function constrainToPlaza(position) {
 export function createController(pawn) {
   const velocity = new THREE.Vector2();
   const desired = new THREE.Vector2();
+  const airVelocity = new THREE.Vector3(), airTarget = new THREE.Vector3();
+  const air = { velocity: airVelocity, boost: 0, speed: 0, climb: 0, bank: 0 };
   const look = new THREE.Vector3();
   const obstruction = new THREE.Raycaster();
   const intersections = [];
@@ -25,12 +27,15 @@ export function createController(pawn) {
   }
 
   return {
+    air,
     get moving() { return velocity.lengthSq() > .0001 || lift > 0 || verticalSpeed > 0; },
-    reset(cameraYaw = yaw, cameraPitch = 0) {
+    reset(cameraYaw = yaw, cameraPitch = pitch) {
       yaw = cameraYaw;
       pitch = cameraPitch;
       lift = verticalSpeed = stride = 0;
       velocity.set(0, 0);
+      airVelocity.set(0, 0, 0);
+      air.boost = air.speed = air.climb = air.bank = 0;
     },
     orbit(dx, dy) {
       yaw -= dx * .005;
@@ -48,15 +53,30 @@ export function createController(pawn) {
     jump() {
       if (lift === 0 && verticalSpeed === 0) verticalSpeed = 6.4;
     },
-    fly(dt, sideways, forward, climb, fast) {
+    fly(dt, sideways, forward, climb, fast, locked = false) {
       const direction = movement(sideways, forward);
-      const speed = fast ? 24 : 8;
-      const bank = fast && forward > 0 && !climb ? THREE.MathUtils.clamp(-pitch, -.9, .9) : 0;
-      pawn.position.x += direction.x * speed * Math.cos(bank) * dt;
-      pawn.position.z += direction.y * speed * Math.cos(bank) * dt;
-      const vertical = climb ? climb * (fast ? 12 : 6) : Math.sin(bank) * speed * forward;
-      pawn.position.y = THREE.MathUtils.clamp(pawn.position.y + vertical * dt, .5, 75);
-      pawn.rotation.set(0, yaw + Math.PI, 0, 'YXZ');
+      const tilt = fast && forward > 0 && !climb ? -pitch : 0;
+      airTarget.set(direction.x * Math.cos(tilt), climb || forward * Math.sin(tilt), direction.y * Math.cos(tilt));
+      airTarget.clampLength(0, 1).multiplyScalar(fast ? 34 : 8.5);
+      const accelerating = airTarget.lengthSq() > .001;
+      // Integrate the exponential response over the frame so stopping distance
+      // and turn radius are consistent across the different graphics presets.
+      const response = accelerating ? (fast ? 7 : 13) : 22;
+      const lag = -Math.expm1(-response * dt);
+      pawn.position.addScaledVector(airTarget, dt - lag / response).addScaledVector(airVelocity, lag / response);
+      airVelocity.lerp(airTarget, lag);
+      if (!accelerating && airVelocity.lengthSq() < .001) airVelocity.set(0, 0, 0);
+      pawn.position.y = THREE.MathUtils.clamp(pawn.position.y, .5, 75);
+      if ((pawn.position.y === .5 && airVelocity.y < 0) || (pawn.position.y === 75 && airVelocity.y > 0)) airVelocity.y = 0;
+      air.speed = airVelocity.length();
+      air.boost = THREE.MathUtils.smoothstep(air.speed, 9, 32);
+      air.climb = air.speed > .1 ? airVelocity.y / air.speed : 0;
+      const horizontal = Math.hypot(airVelocity.x, airVelocity.z);
+      const heading = locked ? yaw + Math.PI : horizontal > .3 ? Math.atan2(airVelocity.x, airVelocity.z) : pawn.rotation.y;
+      const delta = heading - pawn.rotation.y;
+      const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+      pawn.rotation.y += turn * -Math.expm1(-14 * dt);
+      air.bank = THREE.MathUtils.damp(air.bank, THREE.MathUtils.clamp(-turn, -.68, .68), 9, dt);
     },
     walk(dt, sideways, forward, sprint, traveler, reducedMotion, portals, sneak) {
       movement(sideways, forward).multiplyScalar(sneak ? 1.5 : sprint ? 7.4 : 3.7);
@@ -65,7 +85,8 @@ export function createController(pawn) {
       const speed = velocity.length();
       pawn.position.x += velocity.x * dt;
       pawn.position.z += velocity.y * dt;
-      if (speed > 0) for (const { stand } of portals) {
+      if (speed > 0) for (const { stand, id } of portals) {
+        if (id === 'return-2d') continue;
         const x = pawn.position.x - stand.position.x, z = pawn.position.z - stand.position.z;
         const separation = Math.hypot(x, z);
         if (separation > 0 && separation < 1.55) {

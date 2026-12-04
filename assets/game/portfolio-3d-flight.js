@@ -44,20 +44,47 @@ export function createFlight(renderer) {
   sky.geometry.dispose();
   sky.material.dispose();
 
-  // Long tapered strokes follow the player's heading during powered flight.
-  const vertices = [];
-  for (let i = 0; i < 12; i++) {
-    const angle = i * Math.PI / 6;
-    const x = .56 * Math.cos(angle), y = .58 * Math.sin(angle);
-    const width = .032 + .012 * (i % 3);
-    vertices.push(x-width, y+.94, -.12, x+width, y+.94, -.12,
-      x*.54, .96+y*.54, -1.25-(i%4)*.38);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  const wake = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-    color: 0x93f9ff, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false,
+  // A transparent rim wraps the body; the tapered tail points against velocity.
+  const wake = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.FrontSide,
+    uniforms: { travelTime: { value: 0 }, strength: { value: 0 } },
+    vertexShader: `
+      varying vec3 viewNormal, viewRay;
+      varying vec2 surface;
+      uniform float travelTime, strength;
+      void main() {
+        float tail = max(0., -position.z);
+        float ripple = 1. + .03*cos(position.z*15.-travelTime*7.);
+        vec3 p = vec3(position.xy * vec2(.88,.95) * ripple, position.z * (1.65 + tail*2.9*strength));
+        vec4 view = modelViewMatrix * vec4(p,1.);
+        viewNormal = normalize(normalMatrix * vec3(normal.xy,normal.z*.45));
+        viewRay = -view.xyz;
+        surface = vec2(atan(position.y,position.x),position.z);
+        gl_Position = projectionMatrix * view;
+      }`,
+    fragmentShader: `
+      varying vec3 viewNormal, viewRay;
+      varying vec2 surface;
+      uniform float travelTime, strength;
+      void main() {
+        float rim = pow(1.-abs(dot(normalize(viewNormal),normalize(viewRay))), 2.);
+        float streak = pow(max(0.,cos(surface.x*9.+surface.y*2.)),10.);
+        float flow = smoothstep(.20,.90,cos(surface.y*12.-travelTime*10.+surface.x));
+        float light = clamp(rim*1.25+streak*flow*.38,0.,1.);
+        gl_FragColor = vec4(mix(vec3(.03,.55,.95),vec3(.73,1.,1.),light),strength*(.045+.68*light));
+        #include <colorspace_fragment>
+      }`,
   }));
   wake.visible = false;
-  return { skyMap, wake };
+  const forward = new THREE.Vector3(0, 0, 1), direction = new THREE.Vector3();
+  function updateWake(pawn, air, boost, time) {
+    wake.visible = boost > .025;
+    if (!wake.visible) return;
+    wake.position.copy(pawn.position);
+    wake.position.y += 1.2;
+    wake.quaternion.setFromUnitVectors(forward, direction.copy(air.velocity).normalize());
+    wake.material.uniforms.strength.value = boost;
+    wake.material.uniforms.travelTime.value = time;
+  }
+  return { skyMap, wake, updateWake };
 }

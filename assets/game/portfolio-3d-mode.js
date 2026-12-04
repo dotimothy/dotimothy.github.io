@@ -47,9 +47,10 @@ function show(focus = false) {
   renderedHash = location.hash;
   const { id, index } = route();
   map.hidden = !id;
-  textExhibit.hidden = !id;
-  readingKeys.hidden = !id || !scene;
-  exit.href = id ? '../#' + id : '../';
+  textExhibit.hidden = !id || (Boolean(scene) && id === 'contact');
+  readingKeys.hidden = textExhibit.hidden || !scene;
+  help.hidden = Boolean(id) || document.body.classList.contains('world-unavailable');
+  exit.href = id && !textExhibit.hidden ? '../#' + id : '../#title';
   currentCard = id ? cardFor(id, index, document.querySelector('#world-thumbnail')) : null;
   if (currentCard) {
     heading.textContent = currentCard.section + ' · ' + currentCard.title;
@@ -95,6 +96,7 @@ map.addEventListener('click', event => {
   event.preventDefault();
   show(true);
 });
+window.addEventListener('pageshow', event => { if (event.persisted && scene) show(); });
 window.addEventListener('hashchange', () => { if (renderedHash !== location.hash) show(true); });
 const help = document.querySelector('#world-help');
 function openGuide() {

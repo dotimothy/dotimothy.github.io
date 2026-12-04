@@ -109,6 +109,12 @@ export function makeRelic(id, color, gold) {
     for (const side of [-1, 1]) {
       part(new THREE.CylinderGeometry(.029, .045, .54, 6), gold, side * .13, -.27, 0).rotation.z = side * .52;
     }
+  } else if (id === 'return-2d') {
+    const arrow = new THREE.Shape();
+    arrow.moveTo(-.43, 0);
+    for (const [x, y] of [[-.06,.32],[-.06,.12],[.39,.12],[.39,-.12],[-.06,-.12],[-.06,-.32]]) arrow.lineTo(x,y);
+    arrow.closePath();
+    part(new THREE.ExtrudeGeometry(arrow, {depth:.08, bevelEnabled:false}), enamel, 0, 0, 0);
   } else {
     part(new THREE.BoxGeometry(.94, .62, .12), enamel, 0, 0, 0);
     for (const side of [-1, 1]) {

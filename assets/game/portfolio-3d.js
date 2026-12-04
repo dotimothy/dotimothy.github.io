@@ -4,7 +4,7 @@ import { createPlaque } from './portfolio-3d-plaque.js';
 import { addSanctuary, compassRose, makeRelic } from './portfolio-3d-sanctuary.js';
 
 import { createPassage, dressAirgate, placeAirgate } from './portfolio-3d-airgate.js';
-import { createController, readStick, constrainToPlaza, floor, plazaCenterZ } from './portfolio-3d-controller.js';
+import { createController, readStick, constrainToPlaza, floor, plazaCenterZ, plazaRadius } from './portfolio-3d-controller.js';
 import { addHighlands } from './portfolio-3d-highlands.js';
 import { createFlight } from './portfolio-3d-flight.js';
 import { createTraveler } from './portfolio-3d-traveler.js';
@@ -15,6 +15,7 @@ const sections = [
   { id: 'projects', label: 'Projects', color: 0xf0cc83 },
   { id: 'interests', label: 'Interests', color: 0xc0a1f2 },
   { id: 'contact', label: 'Contact', color: 0x8cdbbd },
+  { id: 'return-2d', label: 'Return to 2D', color: 0x78fff1 },
 ];
 
 function arch(width, shoulders, bottom = 0) {
@@ -232,7 +233,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const controller = createController(pawn);
   scene.background = flight.skyMap.texture;
   scene.add(pawn);
-  pawn.add(flight.wake);
+  scene.add(flight.wake);
   let move;
   const pathGeometry = new THREE.PlaneGeometry(.45, .88);
   const pathMaterial = new THREE.MeshBasicMaterial({ color: 0xd5b879, transparent: true, opacity: .6 });
@@ -256,7 +257,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const crown = new THREE.OctahedronGeometry(.19);
   const landmarkPhotos = {
     about: 'figure.jpg', experience: 'album/simaaihwteam.jpg', projects: 'album/TheDoProGuys.jpg',
-    interests: 'album/photography.jpg', contact: 'album/uclagrad.jpg',
+    interests: 'album/photography.jpg', contact: 'album/uclagrad.jpg', 'return-2d': 'scene/title-1100.avif',
   };
   const loader = new THREE.TextureLoader();
   const doorGrain = loader.load(new URL('./img/door-grain.webp', import.meta.url).href, refresh);
@@ -267,7 +268,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   doorMetal.bumpScale = .015;
   const portals = sections.map(({ id, label, color }, index) => {
     const stand = new THREE.Group();
-    placeAirgate(stand, index);
+    const isExit = id === 'return-2d';
+    if (isExit) {
+      stand.position.set(0, 0, 24);
+      stand.rotation.y = Math.PI;
+      stand.scale.setScalar(1.55);
+    } else placeAirgate(stand, index);
     const stone = new THREE.Mesh(baseGeometry, darkMetal);
     stone.position.y = -0.11;
     stone.rotation.y = Math.PI / 8;
@@ -307,12 +313,14 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     island.visible = true;
     nameplate.position.y = 3.84;
     nameplate.scale.set(3.05, 1.02, 1);
-    const plaque = createPlaque(Math.min(2, textScale), refresh);
-    plaque.object.position.set(0, 1.42, -8);
-    plaque.object.scale.setScalar(.34);
-    plaque.face.userData.id = id;
-    stand.add(plaque.object);
-    plaque.paint(cardFor(id));
+    const plaque = isExit ? null : createPlaque(Math.min(2, textScale), refresh);
+    if (plaque) {
+      plaque.object.position.set(0, 1.42, -8);
+      plaque.object.scale.setScalar(.34);
+      plaque.face.userData.id = id;
+      stand.add(plaque.object);
+      plaque.paint(cardFor(id));
+    }
     // The same inlaid path leads through the arch to its reading station.
     for (let step = 1; step <= 16; step++) {
       const marker = new THREE.Mesh(pathGeometry, pathMaterial);
@@ -323,13 +331,13 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
 
     const link = document.createElement('a');
     link.className = 'portfolio-3d-portal-link';
-    link.href = '#' + id;
+    link.href = isExit ? '../#title' : '#' + id;
     link.dataset.section = id;
     link.textContent = label;
     return { id, stand, inlay, panel, orb, hit, link, nameplate, halo, island, tunnel, color, plaque };
   });
   const hits = portals.map(({ hit }) => hit);
-  const selectable = [...hits, ...portals.map(portal => portal.plaque.face)];
+  const selectable = [...hits, ...portals.filter(portal => portal.plaque).map(portal => portal.plaque.face)];
   const events = new AbortController();
   const { signal } = events;
   const graphics = document.querySelector('#world-graphics');
@@ -426,7 +434,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   let padAction = false, padEnter = false, padFly = false, padFast = false;
   function syncPad() {
     padIndex = connectedPad()?.index;
-    padHint.hidden = padIndex === undefined;
+    padHint.hidden = padIndex === undefined || mapOpen;
     padFast = padEnter = padAction = padFly = false;
     refresh();
   }
@@ -434,13 +442,14 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   window.addEventListener('gamepadconnected', syncPad, { signal });
   window.addEventListener('gamepaddisconnected', syncPad, { signal });
   let shiftHeld = false, speedToggled = false;
-  let lastSpace = -Infinity;
+  let lastJump = -Infinity, lastJumpInput, launchFrom = null, launchAt = Infinity;
   const lastMovementTap = new Map();
   const sprintKeys = new Set();
   const fast = () => held.has('b') || sprintKeys.size > 0 || speedToggled || padFast;
   function resetSpeed() {
     shiftHeld = speedToggled = false;
-    lastSpace = -Infinity;
+    lastJump = -Infinity;
+    launchFrom = null;
     lastMovementTap.clear();
     sprintKeys.clear();
     speedButton.setAttribute('aria-pressed', 'false');
@@ -451,6 +460,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   lookButton.addEventListener('click', async () => {
     if (move || exhibitOpen) return;
     try {
+      if (guide.open) guide.close();
       await canvas.requestPointerLock();
     } catch {
       // Browsers can decline capture. Drag-to-look remains available.
@@ -481,11 +491,30 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     lastTime = performance.now();
     refresh();
   }
+  function pressJump(source, inputType) {
+    const now = performance.now();
+    const twice = inputType === lastJumpInput && now - lastJump <= 320;
+    lastJump = twice ? -Infinity : now;
+    lastJumpInput = inputType;
+    if (twice && flying) {
+      const steering = [...held.values()].some(dir => ['up', 'down', 'left', 'right'].includes(dir)) || leftStick.lengthSq() > 0;
+      if (!steering) { flyButton.click(); return; }
+      setDirection(source, 'lower');
+    } else {
+      setDirection(source, 'rise');
+      if (!flying && twice) flyButton.click();
+      else if (!flying) {
+        launchFrom = source;
+        launchAt = now + 220;
+        jump();
+      }
+    }
+  }
   for (const button of [jumpButton, descendButton]) {
     button.addEventListener('pointerdown', event => {
       if (move || exhibitOpen) return;
-      if (!flying) { jump(); return; }
       button.setPointerCapture(event.pointerId);
+      if (button === jumpButton) { pressJump(event.pointerId, 'touch'); return; }
       setDirection(event.pointerId, button.dataset.vertical);
       stepDirection(button.dataset.vertical, .045);
     }, { signal });
@@ -499,20 +528,35 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       }
     }, { signal });
   }
-  const gateLocal = new THREE.Vector3(), previousFlight = new THREE.Vector3();
-  for (const { link, id } of portals) chart.add(new Option(link.textContent, id));
+  const gateLocal = new THREE.Vector3(), gateFrom = new THREE.Vector3(), previousPosition = new THREE.Vector3();
+  const exitPortal = portals.find(portal => portal.id === 'return-2d');
+  function crossedGate(portal) {
+    gateFrom.copy(previousPosition);
+    gateLocal.copy(pawn.position);
+    gateFrom.y += .95;
+    gateLocal.y += .95;
+    portal.stand.worldToLocal(gateFrom);
+    portal.stand.worldToLocal(gateLocal);
+    if (gateFrom.z === gateLocal.z || gateFrom.z * gateLocal.z > 0) return false;
+    gateFrom.lerp(gateLocal, gateFrom.z / (gateFrom.z - gateLocal.z));
+    return gateFrom.y > .24 && gateFrom.x ** 2 + Math.max(0, gateFrom.y - 2.15) ** 2 < .90 ** 2;
+  }
+  for (const { link, id } of portals) {
+    if (id !== 'contact') chart.add(new Option(link.textContent, id));
+  }
   chart.addEventListener('change', () => {
     if (chart.value) navigate(chart.value);
     chart.value = '';
   }, { signal });
   const lockButton = document.querySelector('#world-lock');
   const nextButton = document.querySelector('#world-target');
+  const travelButton = document.querySelector('#world-travel');
   let lockedPortal = null, padLock = false, padNext = false;
   function lock(portal) {
     lockedPortal = portal;
     lockButton.setAttribute('aria-pressed', String(Boolean(portal)));
-    lockButton.textContent = portal ? 'Unlock ' + portal.link.textContent : 'Lock On';
-    nextButton.disabled = !portal;
+    lockButton.textContent = portal ? 'Unlock' : 'Lock On';
+    nextButton.hidden = travelButton.hidden = !portal;
   }
   function toggleLock() {
     if (mapOpen || exhibitOpen || move || transfer) return;
@@ -537,16 +581,17 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     refresh();
   }
   lockButton.addEventListener('click', toggleLock, {signal});
+  travelButton.addEventListener('click', () => { if (lockedPortal) navigate(lockedPortal.id); }, {signal});
   nextButton.addEventListener('click', nextTarget, {signal});
   const mapHint = walkHint.textContent;
-  const flightHint = 'WASD to Fly · Space to Rise · Shift to Descend · Hold B to Boost · Q to Lock On';
+  const flightHint = 'WASD to Steer · Hold B While Moving to Boost · Space / Shift to Rise / Descend';
 
-  function setFlight(active, direction, keepView = false, cameraPitch = 0) {
-    controller.reset(keepView ? undefined : direction + Math.PI, cameraPitch);
+  function setFlight(active, direction, keepView = false, cameraPitch) {
+    controller.reset(keepView ? undefined : direction + Math.PI, cameraPitch ?? (keepView ? undefined : 0));
     flying = active;
     jumpButton.textContent = active ? 'Ascend' : 'Jump';
-    padHint.textContent = active ? 'L Stick to Fly · R Stick to Look · A/B Up/Down · X to Land · LT/RT to Boost · RB Lock · LB Cycle · Y to Enter'
-      : 'L Stick to Move · R Stick to Look · A to Jump · X to Fly · LT/RT to Sprint · RB Lock · LB Cycle · Y to Enter';
+    padHint.textContent = active ? 'L Stick to Fly · Hold A to Rise · Click L Stick to Descend · X to Land · LT + Stick to Boost · RB Lock · LB Cycle · Y to Enter'
+      : 'L Stick to Move · R Stick to Look · Tap A to Jump · Hold A to Fly · LT/RT to Sprint · RB Lock · LB Cycle · Y to Enter';
     speedButton.textContent = active ? 'Boost' : 'Sprint';
     nearest = null;
     nearestButton.disabled = true;
@@ -582,6 +627,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
 
   const overview = document.querySelector('#world-overview');
   function updateMapControls() {
+    padHint.hidden = padIndex === undefined || mapOpen;
     overview.setAttribute('aria-pressed', String(mapOpen));
     overview.textContent = mapOpen ? 'Close Map' : 'Map';
     chart.hidden = exhibitOpen || mapOpen;
@@ -594,7 +640,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       : flying ? flightHint : mapHint;
     touchHint.textContent = mapOpen ? 'Drag to Pan' : 'Drag to Look';
     descendButton.disabled = mapOpen || !flying;
-    lookButton.disabled = mapOpen || !canvas.requestPointerLock || !matchMedia('(any-pointer: fine)').matches;
+    recenter.hidden = mapOpen || flying;
+    descendButton.hidden = mapOpen || !flying;
+    speedButton.hidden = lockButton.hidden = jumpButton.hidden = mapOpen;
+    walkBar.querySelector('.walk-pad').hidden = mapOpen;
+    lookButton.hidden = exhibitOpen || mapOpen || !canvas.requestPointerLock || !matchMedia('(any-pointer: fine)').matches;
     for (const button of [recenter, speedButton, jumpButton, ...walkBar.querySelectorAll('[data-dir]')]) {
       button.disabled = mapOpen;
     }
@@ -673,15 +723,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     } else if (key === ' ' && !event.target.closest('button, summary, a')) {
       event.preventDefault();
       if (!event.repeat) {
-        const now = performance.now();
-        if (now - lastSpace <= 320) {
-          flyButton.click();
-          lastSpace = -Infinity;
-        } else {
-          lastSpace = now;
-          if (!flying) jump();
-        }
-        if (flying) setDirection(key, 'rise');
+        pressJump(key, 'keyboard');
       }
     } else if (key === 'c') {
       controller.recenter();
@@ -704,8 +746,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function stepDirection(dir, seconds) {
     const dx = Number(dir === 'right') - Number(dir === 'left');
     const dz = Number(dir === 'down') - Number(dir === 'up');
+    previousPosition.copy(pawn.position);
     if (flying) controller.fly(seconds, dx, -dz, Number(dir === 'rise') - Number(dir === 'lower'), fast());
     else controller.walk(seconds, dx, -dz, fast(), traveler, motion.matches, portals, shiftHeld);
+    const entered = flying ? portals.find(crossedGate) : crossedGate(exitPortal) && exitPortal;
+    if (entered) navigate(entered.id);
   }
   for (const button of walkBar.querySelectorAll('[data-dir]')) {
     button.addEventListener('pointerdown', event => {
@@ -725,8 +770,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   }
   nearestButton.addEventListener('click', () => { if (nearest) navigate(nearest.id); }, { signal });
 
+  let leftByGate = false;
   function openDestination(id) {
-    if (onNavigate) onNavigate(id);
+    if (id === 'return-2d') {
+      leftByGate = true;
+      location.assign(exitPortal.link.href);
+    } else if (onNavigate) onNavigate(id);
     else window.location.hash = id;
   }
 
@@ -737,7 +786,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     releaseMouse();
     held.clear();
     const portal = portals.find(portal => portal.id === id);
-    const atPlaque = portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) < 5;
+    const atPlaque = portal.plaque && portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) < 5;
     if (motion.matches || atPlaque) {
       openDestination(id);
       return;
@@ -749,7 +798,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     chart.disabled = true;
     container.classList.add('entering-portal');
     traveler.glide(true);
-    caption.textContent = 'Entering ' + portal.link.textContent;
+    caption.textContent = id === 'return-2d' ? 'Returning to 2D' : 'Entering ' + portal.link.textContent;
     container.style.setProperty('--gate-color', '#' + portal.color.toString(16).padStart(6, '0'));
     refresh();
   }
@@ -757,7 +806,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function draw(now) {
     if (disposed || !ready || !initialized) return;
     const dt = Math.min(.08, Math.max(0, (now - lastTime) / 1000));
-    const dirs = new Set(held.values());
+
     const pad = padIndex !== undefined && document.hasFocus() && !guide.open && !mapOpen && !exhibitOpen && !move ? connectedPad() : null;
     readStick(pad, 0, leftStick);
     readStick(pad, 2, rightStick);
@@ -777,9 +826,16 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     if (pad && !transfer) {
       controller.orbit(rightStick.x * dt * 400, -rightStick.y * dt * 300);
       if (toggleTapped) flyButton.click();
-      if (tapped && !flying) controller.jump();
+      if (tapped) pressJump('pad-rise', 'gamepad');
       if (interacted && nearest) navigate(nearest.id);
     }
+    if (!action) held.delete('pad-rise');
+    if (launchFrom !== null && (!held.has(launchFrom) || flying || transfer)) launchFrom = null;
+    if (launchFrom !== null && now >= launchAt && !mapOpen && !exhibitOpen && !move && !guide.open) {
+      launchFrom = null;
+      flyButton.click();
+    }
+    const dirs = new Set(held.values());
     const sideways = THREE.MathUtils.clamp(Number(dirs.has('right')) - Number(dirs.has('left')) + leftStick.x, -1, 1);
     const forward = THREE.MathUtils.clamp(Number(dirs.has('up')) - Number(dirs.has('down')) - leftStick.y, -1, 1);
     const exploring = !guide.open && !mapOpen && !exhibitOpen && !move && !transfer;
@@ -787,14 +843,16 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       (Number(dirs.has('look-k')) - Number(dirs.has('look-i'))) * dt * 300);
     if (exploring && lockedPortal) controller.track(lockedPortal.stand.position, dt, motion.matches);
     if (flying && exploring) {
-      previousFlight.copy(pawn.position);
-      const rise = dirs.has('rise') || action;
-      const lower = dirs.has('lower') || shiftHeld || Boolean(pad?.buttons[1]?.pressed);
+      previousPosition.copy(pawn.position);
+      const rise = dirs.has('rise');
+      const lower = dirs.has('lower') || shiftHeld || Boolean(pad?.buttons[1]?.pressed || pad?.buttons[10]?.pressed);
       const climb = Number(rise) - Number(lower);
-      const thrust = fast() && !sideways && !forward && !climb ? 1 : forward;
-      controller.fly(dt, sideways, thrust, climb, fast());
-      traveler.animateFlight(dt, sideways, thrust, climb, fast(), motion.matches);
+      controller.fly(dt, sideways, forward, climb, fast(), Boolean(lockedPortal));
+      traveler.poseSkyFlight(dt, controller.air, motion.matches);
       controller.frame(camera, true);
+      if (climb < 0 && pawn.position.y <= .501 && Math.hypot(pawn.position.x, pawn.position.z - plazaCenterZ) < plazaRadius) {
+        flyButton.click();
+      }
       nearest = null;
       let nearestDistance = 4.2;
       for (const portal of portals) {
@@ -807,30 +865,27 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
           nearestDistance = distance;
           nearest = portal;
         }
-        // Capture an approaching traveler only inside the arched opening.
-        if (Math.abs(z) < .85 && y > .24 && x * x + Math.max(0, y - 2.15) ** 2 < .90 ** 2) {
-          gateLocal.copy(previousFlight);
-          gateLocal.y += .85;
-          portal.stand.worldToLocal(gateLocal);
-          if (Math.abs(gateLocal.z) > Math.abs(z)) {
-            navigate(portal.id);
-            break;
-          }
+        if (crossedGate(portal)) {
+          navigate(portal.id);
+          break;
         }
       }
     } else if (exploring && !flying) {
+      previousPosition.copy(pawn.position);
       controller.walk(dt, sideways, forward, fast(), traveler, motion.matches, portals, shiftHeld);
+      if (crossedGate(exitPortal)) navigate(exitPortal.id);
       let closest = 4.5;
       nearest = null;
       for (const portal of portals) {
         const pos = portal.stand.position;
         const distance = Math.min(Math.hypot(pos.x - pawn.position.x, pos.z - pawn.position.z),
-          portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position));
+          portal.plaque ? portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) : Infinity);
         if (distance < closest) { nearest = portal; closest = distance; }
       }
     }
     nearestButton.disabled = !nearest || mapOpen || exhibitOpen || Boolean(move);
-    const enterLabel = nearest ? 'Enter ' + nearest.link.textContent : 'Enter Portal';
+    nearestButton.hidden = nearestButton.disabled;
+    const enterLabel = nearest?.id === 'return-2d' ? 'Return to 2D' : nearest ? 'Enter ' + nearest.link.textContent : 'Enter Portal';
     if (nearestButton.textContent !== enterLabel) nearestButton.textContent = enterLabel;
     lastTime = now;
     if (move) {
@@ -884,7 +939,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       camera.quaternion.slerp(viewBlend.rotation, 1 - t);
       if (t === 1) viewBlend = undefined;
     }
-    flight.wake.visible = flying && exploring && fast() && !motion.matches;
+    const boost = flying && exploring && !motion.matches ? controller.air.boost : 0;
+    flight.updateWake(pawn, controller.air, boost, time);
+    if (exploring) {
+      const fov = 52 + 11 * boost;
+      if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    }
     camera.updateMatrixWorld();
 
     portals.forEach(({ id, stand, link, inlay, panel, orb, nameplate }, index) => {
@@ -913,7 +973,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   }
 
   function needsFrames() {
-    return Boolean(transfer || viewBlend) || !motion.matches || held.size || (flying && (shiftHeld || fast()))
+    return Boolean(transfer || viewBlend) || !motion.matches || held.size || (flying && (shiftHeld || controller.air.speed > 0) && !mapOpen && !exhibitOpen)
       || (!flying && !exhibitOpen && controller.moving) || (padIndex !== undefined && !exhibitOpen);
   }
 
@@ -993,7 +1053,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   container.addEventListener('pointerdown', event => {
     if (event.button !== 0 || drag || document.pointerLockElement === canvas) return;
     suppressClick = false;
-    if (exhibitOpen || move || event.target.closest('#world-zoom, #flight-destination, #world-overview')) return;
+    if (exhibitOpen || move || event.target.closest('button, select')) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }, { signal });
   container.addEventListener('dragstart', event => { if (drag) event.preventDefault(); }, { signal });
@@ -1105,7 +1165,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     container.classList.remove('entering-portal');
     chart.hidden = zoomBar.hidden = true;
     walkBar.hidden = true;
-    graphics.hidden = fps.hidden = true;
+    graphics.hidden = fps.hidden = lookButton.hidden = nearestButton.hidden = true;
     clearInterval(fpsTimer);
     caption.textContent = '';
     veil.style.opacity = 0;
@@ -1115,7 +1175,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     doorGrain.dispose();
     portals.forEach(({ panel }) => panel.material.uniforms.thumbnail.value.dispose());
     traveler.dispose();
-    portals.forEach(portal => portal.plaque.dispose());
+    portals.forEach(portal => portal.plaque?.dispose());
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
@@ -1161,6 +1221,9 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       if (!initialized) {
         pawn.position.set(0, airborne ? 2.35 : floor, 12);
         setFlight(airborne, Math.PI, false, -.26);
+      } else if (leftByGate) {
+        leftByGate = false;
+        faceEntrance(exitPortal, airborne);
       } else if (changingMode) {
         const from = pawn.position.clone();
         const to = from.clone();
@@ -1172,7 +1235,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
         setFlight(airborne, pawn.rotation.y, true);
         if (motion.matches) pawn.position.copy(to);
         else {
-          const duration = airborne ? 800 : 330 + THREE.MathUtils.clamp(Math.sqrt(from.distanceTo(to) / 9) * 1000, 450, 2400);
+          const duration = airborne ? 360 : 330 + THREE.MathUtils.clamp(Math.sqrt(from.distanceTo(to) / 9) * 1000, 450, 2400);
           transfer = { from, to, start: performance.now(), duration,
             eyeOffset: camera.position.clone().sub(from), rotation: camera.quaternion.clone() };
         }

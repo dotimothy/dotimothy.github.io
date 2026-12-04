@@ -22,13 +22,13 @@
   position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right)); color: #ffebbd;
 }
-#world-menu summary {
+#world-menu > summary {
   display: flex; width: fit-content; margin-left: auto; align-items: center; gap: .5rem;
   box-sizing: border-box; min-height: 44px; padding: 6px 15px;
   border: 1px solid #b69a61; border-radius: 24px; background: #10192bdc;
   font: 600 .9rem system-ui, sans-serif; list-style: none; cursor: pointer;
 }
-#world-menu summary::-webkit-details-marker { display: none; }
+#world-menu > summary::-webkit-details-marker { display: none; }
 .menu-icon {
   width: 14px; height: 8px; border-block: 1px solid currentColor;
   background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
@@ -41,16 +41,12 @@
   width: min(21rem, calc(100vw - 32px)); max-height: calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin-top: 8px; padding: 14px; overflow: auto; overscroll-behavior: contain;
 }
-.world-player { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.world-player img { border: 1px solid #b79e67; border-radius: 50%; }
-.world-player h1 { margin: 0; font: 600 1.15rem/1.2 Georgia, serif; }
-.world-player h1 span { display: block; color: #d3c6aa; font: .75rem system-ui; }
 .menu-panel button, .menu-panel a, .menu-panel select, #world-guide button, #world-destinations a {
   display: inline-grid; place-items: center; box-sizing: border-box; min-height: 44px; padding: 6px 10px;
   border: 1px solid #85734f; border-radius: 4px; background: #202e49;
   color: #ffe6ae; font: 600 .85rem system-ui, sans-serif; text-decoration: none; cursor: pointer;
 }
-.menu-panel button:is(:hover, :focus-visible), .menu-panel a:hover, #world-menu summary:hover { background-color: #30405e; }
+.menu-panel button:is(:hover, :focus-visible), .menu-panel a:hover, #world-menu > summary:hover { background-color: #30405e; }
 .menu-panel button[aria-pressed="true"] { background: #e1c78c; color: #151a2d; }
 .menu-panel button:disabled { opacity: .45; cursor: default; }
 #flight-destination { width: 100%; }
@@ -62,11 +58,15 @@
 #world-walk button { touch-action: none; user-select: none; }
 #world-walk { display: grid; }
 .action-grid, .walk-pad, #world-zoom, .menu-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.menu-actions:has(#world-map:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#world-exhibit nav { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; }
+.action-grid, .menu-actions, #world-exhibit nav { grid-auto-rows:1fr; align-items:stretch; }
+.menu-panel button, .menu-actions a { min-width:0; text-align:center; }
+.menu-actions kbd { display:none; }
+.menu-actions:has(#world-help[hidden]):has(#world-map[hidden]) { grid-template-columns:1fr; }
 .walk-pad, .touch-hint { display: none; }
 #world-walk button:disabled { color: #cad0dc; border-color: #4d5362; background: #202635; }
 #world-graphics { margin: 12px 0 0; padding: 8px 10px; border: 1px solid #645c49; }
-#world-graphics legend { padding-inline: 5px; font-size: .85rem; }
+#world-graphics summary { cursor:pointer; padding:7px 0; font:600 .85rem system-ui; }
 #world-graphics label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
 #world-quality { flex: 1; }
 #world-fps {
@@ -181,3 +181,10 @@
 }
 .portfolio-3d-portal-link.is-locked::before { left: -.6rem; border-width: 0 3px 3px 0; transform: translateY(-50%) rotate(-45deg); }
 .portfolio-3d-portal-link.is-locked::after { right: -.6rem; border-width: 0 0 3px 3px; transform: translateY(-50%) rotate(45deg); }
+
+#world-interact {
+  position:absolute; z-index:2; left:50%; bottom:max(16px,env(safe-area-inset-bottom));
+  transform:translateX(-50%); min-height:44px; padding:6px 16px; color:#ffebbd;
+  background:#152136ed; border:1px solid #b69a61; border-radius:4px; font:600 .9rem system-ui; cursor:pointer;
+}
+#world-stage:has(+ #world-menu[open]) #world-interact { visibility:hidden; }
