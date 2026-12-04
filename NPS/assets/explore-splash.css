@@ -15,14 +15,14 @@
 }
 .explore-door {
   box-sizing:border-box; position:relative; display:grid; place-content:center; justify-items:center;
-  width:min(83vw,38rem,95svh); aspect-ratio:1.12;
+  width:100%; height:100%;
   padding:min(7vh,3rem) 0 0; container-type:inline-size;
-  border:3px solid #a78c60; border-radius:48% 48% .35rem .35rem;
+  border:3px solid #a78c60;
   background:linear-gradient(#191613cb,#151312e8),var(--door-wood) center/cover;
   box-shadow:inset 0 0 0 .45rem #30291e,0 1rem 4rem #0009;
 }
-.explore-door::before { content:""; position:absolute; inset:3%; border:1px solid #b39a6a88; border-radius:inherit; pointer-events:none; }
-.explore-door h2 { box-sizing:border-box; width:80cqw; margin:0 auto; padding:0; color:inherit; overflow-wrap:anywhere; text-wrap:balance; font:600 min(9.5cqw,4rem)/1.05 Georgia,serif; text-transform:uppercase; letter-spacing:.015em; }
+.explore-door::before { content:""; position:absolute; inset:3%; border:1px solid #b39a6a88; border-radius:48% 48% .35rem .35rem / 24% 24% .35rem .35rem; pointer-events:none; }
+.explore-door h2 { box-sizing:border-box; width:min(80cqw,38rem); margin:0 auto; padding:0; color:inherit; overflow-wrap:anywhere; text-wrap:balance; font:600 min(9.5cqw,4rem)/1.05 Georgia,serif; text-transform:uppercase; letter-spacing:.015em; }
 .landing .explore-door h2 { font-family:Trailhand,Georgia,serif; }
 .explore-door p,.explore-door a { color:inherit; font:600 clamp(.7rem,3.2cqw,1rem)/1.4 system-ui,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
 .explore-door p { margin:0 0 .8em; }

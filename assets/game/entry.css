@@ -33,8 +33,8 @@
   }
 }
 @keyframes splash-arrive {
-  0% { opacity: 0; transform: scale(.97); }
-  100% { opacity: 1; transform: none; }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 .splash-flight {
   position: absolute;
@@ -51,7 +51,7 @@
 }
 .splash-doors {
   position: absolute;
-  inset: max(6px, 3vh) max(8px, calc((100% - 65rem) / 2), 5vw);
+  inset: 0;
   display: flex;
   perspective: 1100px;
   pointer-events: none;
