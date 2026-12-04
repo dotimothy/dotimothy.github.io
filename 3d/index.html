@@ -9,15 +9,18 @@
   <link rel="icon" href="../assets/game/img/favicon.png">
   <link rel="stylesheet" href="../assets/css/page-transitions.css">
   <link rel="stylesheet" href="../assets/game/portfolio-3d.css">
-  <link rel="stylesheet" href="../NPS/assets/explore-splash.css">
+  <link rel="stylesheet" href="../assets/game/space-intro.css">
 </head>
 <body class="portfolio-world">
-  <dialog id="explore-splash" aria-labelledby="explore-heading">
-  <div class="vault-leaf vault-left" aria-hidden="true"><i></i></div>
-  <div class="vault-leaf vault-right" aria-hidden="true"><i></i></div>
-  <div class="explore-door"><p>3D Portfolio</p><h2 id="explore-heading" tabindex="-1" autofocus>Entering the plaza</h2><a href="../">Return to 2D</a></div>
-</dialog>
-<script src="../NPS/assets/explore-splash.js"></script>
+  <dialog class="space-intro" id="explore-splash" aria-labelledby="explore-heading">
+    <canvas aria-hidden="true"></canvas>
+    <div class="space-inscription">
+      <h2 id="explore-heading" tabindex="-1" autofocus>Entering the Plaza</h2>
+      <p>3D Portfolio by Timothy Do</p>
+    </div>
+    <button type="button">Skip</button>
+  </dialog>
+  <script src="../assets/game/splash-flight.js"></script>
 <main class="world" aria-label="3D Portfolio">
     <div id="world-stage" aria-label="Interactive 3D portfolio">
       <span id="world-fps" aria-live="off" hidden>— FPS</span>

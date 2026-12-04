@@ -1,120 +1,110 @@
 (() => {
-  'use strict';
+  const splash = document.querySelector('dialog.space-intro');
+  if (!splash?.showModal) return;
+  const home = splash.id === 'site-splash';
+  const skipIntro = matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px)');
+  const canvas = splash.querySelector('canvas');
+  const entryKey = 'timothydo-entered';
+  let worldReady = home, finishedFlight = false, frame, fade, replayButton;
 
-  function animateStarflight(canvas) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    let width, height;
-    function resize() {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      const scale = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  function close() {
+    if (!splash.open) return;
+    cancelAnimationFrame(frame);
+    splash.close();
+    fade?.cancel();
+    fade = undefined;
+    if (home) {
+      try { sessionStorage.setItem(entryKey, 'yes'); } catch { /* Storage is optional. */ }
     }
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    const stars = Array.from({length: 160}, () => {
-      const angle = Math.random() * 2 * Math.PI;
-      return {
-        x: Math.cos(angle), y: Math.sin(angle), depth: Math.random(),
-        speed: .65 + Math.random() * .7, size: .55 + Math.random(),
-        color: Math.random() < .18 ? '#ffe4b6' : '#cbdfff',
-      };
-    });
+    const target = home ? replayButton || document.querySelector('.title-menu a')
+      : document.querySelector('#world-stage canvas, #world-menu summary');
+    target?.focus({ preventScroll: true });
+  }
 
-    let previous = performance.now(), speed = .045, frame;
+  function finishWhenReady() {
+    if (!splash.open || !finishedFlight || !worldReady || fade) return;
+    fade = splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+    fade.onfinish = close;
+  }
+
+  function open(button) {
+    if (splash.open || skipIntro.matches) return;
+    replayButton = button;
+    finishedFlight = false;
+    splash.showModal();
+
+    const ctx = canvas.getContext('2d');
+    const stars = Array.from({ length: 1200 }, () => ({
+      x: Math.random() * 2 - 1, y: Math.random() * 2 - 1,
+      z: .02 + Math.random(), cyan: Math.random() < .2,
+    }));
+    let previous, start;
     function draw(now) {
-      const dt = Math.min(.05, (now - previous) / 1000);
+      start ??= now;
+      const t = (now - start) / 1000;
+      const dt = Math.min(.05, (now - (previous ?? now)) / 1000);
       previous = now;
-      const targetSpeed = splash.classList.contains('is-opening') ? .88 : .045;
-      speed += (targetSpeed - speed) * (1 - Math.exp(-3 * dt));
-      const cx = width / 2, cy = height * .47, reach = Math.hypot(cx, height - cy);
-      ctx.clearRect(0, 0, width, height);
-      ctx.lineCap = 'round';
-      for (const star of stars) {
-        star.depth = (star.depth + speed * dt * star.speed) % 1;
-        const radius = star.depth ** 2 * reach;
-        const tail = Math.max(0, radius - Math.max(.8, reach * .10 * speed * star.depth ** 2));
-        ctx.globalAlpha = Math.min(.9, star.depth * 1.8);
-        ctx.strokeStyle = star.color;
-        ctx.lineWidth = star.size;
-        ctx.beginPath();
-        ctx.moveTo(cx + star.x * tail, cy + star.y * tail);
-        ctx.lineTo(cx + star.x * radius, cy + star.y * radius);
-        ctx.stroke();
+      if (ctx) {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        const dpr = Math.min(1.5, devicePixelRatio || 1);
+        const width = Math.round(w * dpr), height = Math.round(h * dpr);
+        if (width !== canvas.width || height !== canvas.height) { canvas.width = width; canvas.height = height; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const intensity = Math.min(1, Math.max(0, (t - .18) * 1.7));
+        const boost = Math.min(1, Math.max(0, (t - .75) / 2.25)) ** 3;
+        const speed = .035 + 1.15 * boost;
+        if (boost > 0) {
+          const glow = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*.28);
+          glow.addColorStop(0, 'rgba(100,235,255,' + .19*boost + ')');
+          glow.addColorStop(1, 'rgba(0,120,170,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+        }
+        const focal = Math.min(w, h) * .9;
+        for (const star of stars) {
+          star.z -= speed * dt;
+          if (star.z < .015) star.z += 1;
+          const scale = focal / star.z;
+          const x = w/2 + star.x*scale, y = h/2 + star.y*scale;
+          if (x < 0 || x > w || y < 0 || y > h) continue;
+          const tail = focal / (star.z + .0007 + speed*.04);
+          ctx.strokeStyle = star.cyan ? '#55e9fa' : '#fff';
+          ctx.globalAlpha = intensity * (.18 + .82*(1 - Math.min(1, star.z)));
+          ctx.lineWidth = .7 + .85*(1 - star.z);
+          ctx.beginPath();
+          ctx.moveTo(w/2 + star.x*tail, h/2 + star.y*tail);
+          ctx.lineTo(x+.35, y+.35);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
       }
-      frame = requestAnimationFrame(draw);
+      if (t < 4.25) frame = requestAnimationFrame(draw);
+      else { finishedFlight = true; finishWhenReady(); }
     }
     frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
   }
 
-  const splash = document.querySelector('#site-splash');
-  const entryKey = 'timothydo-entered';
-  let hasEntered = false;
-  try {
-    hasEntered = sessionStorage.getItem(entryKey) === 'yes';
-  } catch {
-    // The splash still works when storage is blocked.
+  splash.querySelector('button').addEventListener('click', close);
+  splash.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  splash.addEventListener('keydown', event => event.stopPropagation());
+  function updateReplay() {
+    if (skipIntro.matches) close();
+    document.querySelectorAll('[data-splash-replay]').forEach(button => { button.hidden = skipIntro.matches; });
   }
-
-  if (typeof splash.showModal === 'function') {
-    let replayButton;
-    let stopFlight;
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    function syncFlight() {
-      stopFlight?.();
-      stopFlight = undefined;
-      if (splash.open && !reducedMotion.matches) {
-        stopFlight = animateStarflight(splash.querySelector('.splash-flight canvas'));
-      }
-    }
-    reducedMotion.addEventListener('change', syncFlight);
-    function openSplash(button) {
-      replayButton = button;
-      splash.classList.remove('is-opening');
-      splash.showModal();
-      syncFlight();
-    }
-
-    // Replay controls are parsed after this script and the splash dialog.
+  skipIntro.addEventListener('change', updateReplay);
+  if (home) {
     document.addEventListener('DOMContentLoaded', () => {
-      for (const button of document.querySelectorAll('[data-splash-replay]')) {
-        button.hidden = false;
-        button.addEventListener('click', () => openSplash(button));
-      }
+      updateReplay();
+      document.querySelectorAll('[data-splash-replay]').forEach(button =>
+        button.addEventListener('click', () => open(button)));
     }, { once: true });
-    splash.addEventListener('keydown', (event) => event.stopPropagation());
-    if (!hasEntered && !location.hash && new URLSearchParams(location.search).get('view') !== '3d') openSplash();
-    const rememberEntry = () => {
-      try {
-        sessionStorage.setItem(entryKey, 'yes');
-      } catch {
-        // Private browsing settings can block storage.
-      }
-    };
-    splash.querySelector('form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (splash.classList.contains('is-opening')) return;
-      rememberEntry();
-      splash.classList.add('is-opening');
-      if (!reducedMotion.matches && typeof splash.getAnimations === 'function') {
-        const animations = splash.getAnimations({ subtree: true })
-          .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
-        await Promise.allSettled(animations.map((animation) => animation.finished));
-      }
-      if (splash.open) splash.close();
-    });
-    splash.addEventListener('cancel', (event) => {
-      if (splash.classList.contains('is-opening')) event.preventDefault();
-      else rememberEntry();
-    });
-    splash.addEventListener('close', () => {
-      syncFlight();
-      (replayButton || document.querySelector('.title-menu a'))?.focus({ preventScroll: true });
-    });
+    let visited = false;
+    try { visited = sessionStorage.getItem(entryKey) === 'yes'; } catch { /* Storage is optional. */ }
+    if (!visited && !location.hash && new URLSearchParams(location.search).get('view') !== '3d') open();
+  } else if (new URLSearchParams(location.search).get('from') === '2d') {
+    window.addEventListener('explore-rendered', () => { worldReady = true; finishWhenReady(); }, { once: true });
+    window.addEventListener('explore-unavailable', close, { once: true });
+    open();
   }
 })();

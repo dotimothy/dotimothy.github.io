@@ -110,68 +110,6 @@
   @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
 }
 
-/* The two doors carry opposite halves of one celestial instrument. */
-.portfolio-world #explore-splash {
-  overflow: hidden;
-  perspective: 115vw;
-  background: transparent;
-  --dial: min(86vmin, 52rem);
-  --metal: #d0a05a;
-}
-.vault-leaf {
-  position: absolute; inset-block: 0; width: calc(50% + 1px); overflow: hidden;
-  box-sizing: border-box;
-  border: 2px solid #263b4b;
-  background:
-    repeating-linear-gradient(0deg, #121b2600 0 4px, #aba49210 5px, transparent 6px),
-    linear-gradient(145deg, transparent 27%, #e7b865 27.1%, #1d2d39 27.5% 28.1%, transparent 28.2% 73%, #101b25 73.1% 75%, #997b50 75.15%, transparent 75.55%),
-    linear-gradient(125deg, #476171, #192d3c 45%, #304756 66%, #142430);
-  box-shadow: inset 0 0 0 5px #182936, inset 0 0 0 7px #7d775e, inset 0 0 65px #111e2ce6;
-}
-.vault-left { left: 0; transform-origin: left center; }
-.vault-right { right: 0; transform-origin: right center; background-position: right top; }
-.vault-leaf::before {
-  content: ''; position: absolute; inset: 5% 7%; border: 1px solid #8b9c99;
-  box-shadow: 0 0 0 6px #172b38, 0 0 0 8px #52646b;
-  background:
-    radial-gradient(circle, #b9ab85 1px, #1d2b33 2px, transparent 4px) 2% 0 / 8px 44px repeat-y,
-    linear-gradient(38deg, #152a38, transparent 48%, #8e9d9126 48.2%, transparent 75%);
-}
-.vault-leaf i, .vault-leaf i::before, .vault-leaf i::after { position: absolute; border-radius: 50%; }
-.vault-leaf i {
-  top: 50%; width: var(--dial); height: var(--dial);
-  box-sizing: border-box; border: clamp(3px,.7vmin,8px) solid #ccaa69;
-  box-shadow: 0 0 0 3px #182b37, 0 0 0 6px #6f807d, 0 8px 28px #07141b;
-  background:
-    radial-gradient(circle, transparent 60%, #172c39 60.2% 62%, #e7b966 62.3% 63%, transparent 63.4%),
-    repeating-conic-gradient(from 1deg, #bc9558 0 1deg, #294551 1.4deg 6deg);
-}
-.vault-left i { right: -2px; transform: translate(50%,-50%); }
-.vault-right i { left: -2px; transform: translate(-50%,-50%); }
-.vault-leaf i::before {
-  content: ''; inset: 8%; border: 3px double #e6bf78;
-  background:
-    radial-gradient(circle, transparent 47%, #d6aa60 47.4% 47.8%, transparent 48.2% 61%, #9d8053 61.5%, transparent 62%),
-    repeating-conic-gradient(from 0deg, #233d49 0deg 44.5deg, #c19c61 44.7deg 45deg),
-    #203746;
-}
-.vault-leaf i::after {
-  content: ''; inset: 23%; border: 6px double #b39059;
-  box-shadow: inset 0 0 2rem #051521, 0 0 0 7px #1b303b;
-  background: radial-gradient(ellipse at 50% 24%, #355461, #152938 70%);
-}
-.portfolio-world .explore-door {
-  z-index: 1; width: min(92%,58rem); height: auto; padding: 1rem 0;
-  border: 0; background: none; box-shadow: none; color: #fff5d8;
-  text-shadow: 0 2px 3px #07101b, 0 3px 12px #07101b;
-}
-.portfolio-world .explore-door::before { content: none; }
-.portfolio-world .explore-door h2 {
-  width: auto; font: italic 900 clamp(1.9rem,5.8vw,5.3rem)/.98 system-ui,sans-serif;
-  letter-spacing: -.055em;
-}
-.portfolio-world .explore-door p { font-size: .72rem; letter-spacing: .23em; color: #ffd48a; }
-.portfolio-world .explore-door a { font-size: .76rem; }
 .portfolio-3d-portal-link.is-locked:not(:focus-visible) {
   opacity: 1; color: transparent; font-size: 0;
 }

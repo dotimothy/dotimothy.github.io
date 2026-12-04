@@ -1,0 +1,69 @@
+.space-intro {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: white;
+  background: #000;
+  text-align: center;
+  font-family: Roboto, Arial, sans-serif;
+}
+.space-intro[open] { display: grid; place-items: center; }
+.space-intro::backdrop { background: transparent; }
+body:has(.space-intro[open]) { overflow: hidden; }
+html:has(.space-intro[open])::view-transition-old(root) { opacity: 0; animation: none; }
+html:has(.space-intro[open])::view-transition-new(root) { animation: none; }
+.space-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.space-inscription { position: relative; width: 100%; }
+.space-inscription h2 {
+  margin: 0;
+  padding-inline: 3vw;
+  font: 900 clamp(2rem, 4.8vw, 4rem)/1.12 Roboto, Arial, sans-serif;
+  letter-spacing: .23em;
+  color: white;
+  text-transform: uppercase;
+  text-wrap: balance;
+  -webkit-text-stroke: .6px #b0faff;
+}
+.space-inscription h2:focus { outline: none; }
+.space-inscription p {
+  margin: 1.15rem 0 0;
+  padding-inline: 1rem;
+  color: #c4cace;
+  font: 400 clamp(.75rem, 1.45vw, 1rem)/1.6 Roboto, Arial, sans-serif;
+  letter-spacing: .29em;
+  text-transform: uppercase;
+}
+.space-intro button {
+  position: absolute;
+  bottom: max(40px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 32px;
+  border: 1px solid #ffffff65;
+  border-radius: 0;
+  color: #c0c4c6;
+  background: #0008;
+  font: 500 .78rem/1 Roboto, Arial, sans-serif;
+  letter-spacing: .23em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.space-intro button:hover, .space-intro button:focus-visible { color: white; border-color: #d9ffff; }
+.space-intro[open] h2 { animation: warp-title 4s cubic-bezier(.25,.8,.35,1) 180ms both; }
+.space-intro[open] p { animation: warp-appear 900ms ease-out 1s both; }
+.space-intro[open] button { animation: warp-appear 240ms ease-out 180ms both; }
+@keyframes warp-title {
+  0% { opacity: 0; letter-spacing: .6em; transform: scale(.8); filter: blur(14px); }
+  24%, 77% { opacity: 1; letter-spacing: .23em; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; letter-spacing: .75em; transform: scale(1.65); filter: blur(8px); }
+}
+@keyframes warp-appear { from { opacity: 0; } to { opacity: 1; } }

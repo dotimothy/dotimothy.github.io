@@ -31,21 +31,7 @@
       const paintedAt = await entrance;
       await new Promise(resolve => setTimeout(resolve, Math.max(0, paintedAt + 700 - performance.now())));
       if (!splash.open) return;
-      const leaves = splash.querySelectorAll('.vault-leaf');
-      if (leaves.length) {
-        await splash.querySelector('.explore-door').animate([{opacity:1},{opacity:0}], {duration:180, fill:'forwards'}).finished;
-        if (!splash.open) return;
-        await Promise.all(Array.from(leaves, (leaf, i) => {
-          const sign = i ? 1 : -1;
-          return leaf.animate([
-            {transform:'none'},
-            {transform:`translateX(${sign * 2}%) rotateY(${-sign * 6}deg)`, offset:.20},
-            {transform:`translateX(${sign * 112}%) rotateY(${-sign * 28}deg)`}
-          ], {duration:900, easing:'cubic-bezier(.46,.03,.18,1)', fill:'forwards'}).finished;
-        }));
-      } else {
-        await splash.animate([{opacity:1},{opacity:0}], {duration:240, fill:'forwards'}).finished;
-      }
+      await splash.animate([{opacity:1},{opacity:0}], {duration:240, fill:'forwards'}).finished;
     }
     if (splash.open) {
       splash.close();
