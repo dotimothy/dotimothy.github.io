@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<style>html { background: #000; }</style>
-	<link rel="preload" href="assets/game/splash-flight.js" as="script">
+	<link rel="preload" href="assets/game/sky-gate.js" as="script">
 	<link rel="stylesheet" href="assets/css/page-transitions.css">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>The Tab of Timothy Do</title>
@@ -22,21 +22,22 @@
 	<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="assets/game/game.css">
 	<link rel="stylesheet" href="assets/game/entry.css">
-	<link rel="stylesheet" href="assets/game/space-intro.css">
+	<link rel="stylesheet" href="assets/game/sky-gate.css">
 	<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 	<script>document.documentElement.className += ' js';</script>
 </head>
 <body data-screen="title">
-	<dialog class="space-intro" id="site-splash" aria-labelledby="splash-title">
+	<dialog class="sky-gate" id="site-splash" aria-labelledby="splash-title">
 		<canvas aria-hidden="true"></canvas>
-		<div class="space-inscription">
+		<div class="gate-inscription">
 			<h2 id="splash-title" tabindex="-1" autofocus>The Tab of Timothy Do</h2>
 			<p>Engineer, Euphonist, Entrepreneur</p>
 		</div>
-		<button type="button">Skip</button>
+		<button class="gate-enter" type="button" hidden>Enter Site</button>
+		<button class="gate-skip" type="button">Skip</button>
 	</dialog>
 	<!-- Open the entrance before the rest of the homepage can paint. -->
-	<script src="assets/game/splash-flight.js"></script>
+	<script src="assets/game/sky-gate.js"></script>
 
 	<!--
 		Scene: my own night-sky photographs, one behind each screen.
