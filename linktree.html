@@ -27,7 +27,10 @@
 
 	<main class="linktree">
 		<header class="linktree-profile">
-			<button class="btn linktree-stats-trigger" type="button" aria-haspopup="dialog" aria-controls="linktree-stats" hidden>Stats</button>
+			<p class="linktree-count" hidden>
+				<span>Linktree Visits</span>
+				<strong data-visit-count></strong>
+			</p>
 			<div class="linktree-share">
 				<button class="btn share-button" type="button" aria-label="Share page" hidden>Share</button>
 				<div class="share-status" role="status" aria-atomic="true"></div>
@@ -90,16 +93,6 @@
 				<span class="linktree-arrow" aria-hidden="true">↗</span>
 			</a>
 		</nav>
-		<dialog class="panel linktree-stats" id="linktree-stats" aria-labelledby="linktree-stats-title">
-			<h2 id="linktree-stats-title">Linktree Visits</h2>
-			<p class="linktree-stats-count" role="status"></p>
-			<div class="btn-row">
-				<a class="btn btn--primary" data-analytics-dashboard target="_blank" rel="noopener noreferrer">Site sources &amp; countries</a>
-				<form method="dialog">
-					<button class="btn" autofocus>Close</button>
-				</form>
-			</div>
-		</dialog>
 	</main>
 
 	<script>

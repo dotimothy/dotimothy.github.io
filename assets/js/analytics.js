@@ -15,30 +15,22 @@ if (location.origin === 'https://timothydo.me') {
   document.head.append(tracker);
 }
 
-const trigger = document.querySelector('.linktree-stats-trigger');
-if (trigger) {
-  const dialog = document.querySelector('#linktree-stats');
-  const countStatus = dialog.querySelector('.linktree-stats-count');
-  dialog.querySelector('[data-analytics-dashboard]').href = site;
-  trigger.hidden = false;
-
-  const showStats = async () => {
-    dialog.showModal();
-    countStatus.textContent = 'Loading visit count…';
-    try {
-      const response = await fetch(`${site}/counter/${encodeURIComponent(pagePath)}.json`, {
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!response.ok) throw new Error(`Counter returned ${response.status}`);
+const counter = document.querySelector('.linktree-count');
+if (counter) {
+  try {
+    const response = await fetch(`${site}/counter/${encodeURIComponent(pagePath)}.json`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) {
       const { count } = await response.json();
-      if (typeof count !== 'string' || !count.trim()) throw new Error('Invalid visit count');
-      countStatus.textContent = `${count} recorded ${count === '1' ? 'visit' : 'visits'}`;
-    } catch {
-      countStatus.textContent = 'Visit count unavailable. Check the dashboard for details.';
+      if (typeof count === 'string' && count.trim()) {
+        counter.querySelector('[data-visit-count]').textContent = count;
+        counter.hidden = false;
+      }
     }
-  };
-
-  trigger.addEventListener('click', showStats);
+  } catch {
+    // Leave the counter hidden if its public data is unavailable.
+  }
 }
