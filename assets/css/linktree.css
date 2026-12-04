@@ -146,6 +146,22 @@
 @media (prefers-reduced-motion: no-preference) {
   .linktree-profile { animation: rise 420ms ease-out both; }
 
+  .linktree-letter {
+    position: relative;
+    animation: linktree-type-letter 1ms step-end var(--letter-delay) backwards;
+  }
+
+  .linktree-letter::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block: 0.2em;
+    width: 2px;
+    background: var(--brass-hi);
+    visibility: hidden;
+    animation: linktree-type-caret var(--letter-interval) step-end var(--letter-delay);
+  }
+
   .linktree-menu a { animation: rise 350ms ease-out var(--entrance-delay, 90ms) backwards; }
   .linktree-menu a:nth-child(2) { --entrance-delay: 130ms; }
   .linktree-menu a:nth-child(3) { --entrance-delay: 170ms; }
@@ -171,4 +187,12 @@
   .linktree-menu a:is(:hover, :focus-visible) .linktree-arrow {
     transform: translate(2px, -2px);
   }
+}
+
+@keyframes linktree-type-letter {
+  from { visibility: hidden; }
+}
+
+@keyframes linktree-type-caret {
+  from { visibility: visible; }
 }
