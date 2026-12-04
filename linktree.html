@@ -13,6 +13,7 @@
 	<link rel="stylesheet" href="assets/css/page-transitions.css">
 	<link rel="stylesheet" href="assets/game/game.css">
 	<link rel="stylesheet" href="assets/css/linktree.css">
+	<script type="module" src="assets/js/analytics.js"></script>
 </head>
 <body class="linktree-page">
 	<div class="scene" aria-hidden="true">
@@ -26,6 +27,7 @@
 
 	<main class="linktree">
 		<header class="linktree-profile">
+			<button class="btn linktree-stats-trigger" type="button" aria-haspopup="dialog" aria-controls="linktree-stats" hidden>Stats</button>
 			<div class="linktree-share">
 				<button class="btn share-button" type="button" aria-label="Share page" hidden>Share</button>
 				<div class="share-status" role="status" aria-atomic="true"></div>
@@ -88,6 +90,16 @@
 				<span class="linktree-arrow" aria-hidden="true">↗</span>
 			</a>
 		</nav>
+		<dialog class="panel linktree-stats" id="linktree-stats" aria-labelledby="linktree-stats-title">
+			<h2 id="linktree-stats-title">Linktree visits</h2>
+			<p class="linktree-stats-count" role="status"></p>
+			<div class="btn-row">
+				<a class="btn btn--primary" data-analytics-dashboard target="_blank" rel="noopener noreferrer">Site sources &amp; countries</a>
+				<form method="dialog">
+					<button class="btn" autofocus>Close</button>
+				</form>
+			</div>
+		</dialog>
 	</main>
 
 	<script>
