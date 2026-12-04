@@ -11,6 +11,8 @@
 </head>
 <body class="portfolio-world">
   <dialog id="explore-splash" aria-labelledby="explore-heading">
+  <div class="vault-leaf vault-left" aria-hidden="true"><i></i></div>
+  <div class="vault-leaf vault-right" aria-hidden="true"><i></i></div>
   <div class="explore-door"><p>3D Portfolio</p><h2 id="explore-heading" tabindex="-1" autofocus>Entering the plaza</h2><a href="../">Return to 2D</a></div>
 </dialog>
 <script src="../NPS/assets/explore-splash.js"></script>
@@ -29,7 +31,7 @@
         </select>
         <div id="world-walk" hidden>
           <span id="pad-hint" hidden></span>
-          <span class="walk-hint">WASD to Walk · Space to Jump · Double-Tap Space to Fly · ? Controls</span>
+          <span class="walk-hint">WASD to Walk · Space to Jump · F to Fly · Hold B to Sprint · Q to Lock On</span>
           <span class="touch-hint">Drag to Pan</span>
           <div class="walk-pad" aria-label="Move Timothy" role="group">
             <button data-dir="left" aria-label="Walk left">←</button>
@@ -39,10 +41,12 @@
           </div>
           <div class="action-grid">
             <button id="world-overview" type="button" aria-pressed="false">Map</button>
-            <button id="world-flight" type="button" title="Fly Through Space">Fly</button>
+            <button id="world-flight" type="button" title="Fly Above the Plaza">Fly</button>
             <button id="world-speed" type="button" aria-pressed="false">Sprint</button>
             <button id="world-jump" data-vertical="rise" type="button">Jump</button>
             <button id="world-look" type="button" aria-pressed="false">Mouse Look</button>
+            <button id="world-lock" type="button" aria-pressed="false">Lock On</button>
+            <button id="world-target" type="button" disabled>Next Target</button>
             <button id="world-recenter" type="button">Recenter</button>
             <button id="flight-descend" data-vertical="lower" type="button" disabled>Descend</button>
             <button id="world-interact" type="button" disabled>Enter Portal</button>
@@ -84,7 +88,8 @@
         <dt>Jump or Fly Up</dt><dd>Space</dd>
         <dt>Sneak or Fly Down</dt><dd>Hold Shift</dd>
         <dt>Hover</dt><dd>Release movement keys</dd>
-        <dt>Sprint or Boost</dt><dd>Double-tap any movement key and hold · Combine directions to move diagonally</dd>
+        <dt>Lock On / Cycle Destination</dt><dd>Q to lock or release · R to cycle · RB / LB on gamepad</dd>
+        <dt>Sprint or Boost</dt><dd>Hold B or either gamepad trigger. In flight, boost launches you forward. Or double-tap any movement key and hold · Combine directions to move diagonally</dd>
         <dt>Enter Nearby Portal</dt><dd>E</dd>
         <dt>Travel to a Destination</dt><dd>1 About · 2 Experience · 3 Projects · 4 Interests · 5 Contact</dd>
         <dt>World Map</dt><dd>M · Arrows to pan · + / − to zoom · 0 to reset</dd>

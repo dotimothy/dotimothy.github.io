@@ -23,7 +23,7 @@ function surfaceTexture(THREE, sample) {
 }
 
 // Both outfits use Timothy’s portrait, body proportions and articulated joints.
-export function createTraveler(THREE, refresh, portrait, ranger = false) {
+export function createTraveler(THREE, refresh, portrait, ranger = false, gradientMap = null) {
   const body = new THREE.Group();
   const twill = surfaceTexture(THREE, (u, v) => {
     const fold = Math.cos(7 * u + .8 * Math.sin(v));
@@ -32,12 +32,16 @@ export function createTraveler(THREE, refresh, portrait, ranger = false) {
     return 212 + 9 * fold + 25 * pinstripe + 8 * thread;
   });
   const cloth = { map: twill, bumpMap: twill, bumpScale: .0025, roughness: .84 };
-  const suit = new THREE.MeshStandardMaterial({ ...cloth, color: ranger ? 0x99a776 : 0x364973 });
-  const trousers = new THREE.MeshStandardMaterial({ ...cloth, color: ranger ? 0x50583e : 0x29354e });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xf4c661, bumpMap: twill, bumpScale: .001, roughness: .46 });
-  const shirt = new THREE.MeshStandardMaterial({ color: 0xf4eee0 });
-  const leather = new THREE.MeshStandardMaterial({ color: 0x211d1a, roughness: .40 });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xc38c73 });
+  function outfitMaterial({ roughness = 1, ...surface }) {
+    return gradientMap ? new THREE.MeshToonMaterial({ ...surface, gradientMap })
+      : new THREE.MeshStandardMaterial({ ...surface, roughness });
+  }
+  const suit = outfitMaterial({ ...cloth, color: ranger ? 0x99a776 : 0x364973 });
+  const trousers = outfitMaterial({ ...cloth, color: ranger ? 0x50583e : 0x29354e });
+  const gold = outfitMaterial({ color: 0xf4c661, bumpMap: twill, bumpScale: .001, roughness: .46 });
+  const shirt = outfitMaterial({ color: 0xf4eee0 });
+  const leather = outfitMaterial({ color: 0x211d1a, roughness: .40 });
+  const skin = outfitMaterial({ color: 0xc38c73 });
 
   function ellipsoid(parent, material, x, y, z, w, h, d) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), material);
@@ -119,8 +123,8 @@ export function createTraveler(THREE, refresh, portrait, ranger = false) {
   tailored(body, shirt, [[1.627,.082],[1.652,.066],[1.667,.060]], .98);
   shirt.side = gold.side = THREE.DoubleSide;
   if (ranger) {
-    const felt = new THREE.MeshStandardMaterial({color: 0xc8a571, roughness: .95});
-    const canvas = new THREE.MeshStandardMaterial({...cloth, color: 0xbd6739});
+    const felt = outfitMaterial({color: 0xc8a571, roughness: .95});
+    const canvas = outfitMaterial({...cloth, color: 0xbd6739});
     for (const side of [-1, 1]) {
       ellipsoid(body, leather, side * .125, 1.38, .105, .028, .24, .028);
       ellipsoid(body, suit, side * .10, 1.41, .135, .055, .06, .016);
@@ -138,7 +142,7 @@ export function createTraveler(THREE, refresh, portrait, ranger = false) {
       [1.615,-.083,.083],[1.648,-.057,.057]], .001);
     panel(gold, [[1.351,0,0],[1.391,-.021,.021],[1.51,-.015,.015],
       [1.578,-.010,.010],[1.585,-.014,.014],[1.615,-.020,.020]], .003);
-    const lapel = new THREE.MeshStandardMaterial({ ...cloth, color: 0x435679, side: THREE.DoubleSide });
+    const lapel = outfitMaterial({ ...cloth, color: 0x435679, side: THREE.DoubleSide });
     for (const side of [-1, 1]) {
       const rows = [[1.274,0,0],[1.51,.052,.125],[1.519,.055,.129],
         [1.536,.059,.102],[1.585,.074,.145],[1.615,.082,.121],[1.643,.071,.075]];

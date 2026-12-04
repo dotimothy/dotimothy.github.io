@@ -36,16 +36,26 @@ export function createController(pawn) {
       yaw -= dx * .005;
       pitch = THREE.MathUtils.clamp(pitch + dy * .004, -.43, .95);
     },
+    track(point, dt, snap) {
+      const dx = pawn.position.x - point.x, dz = pawn.position.z - point.z;
+      const angle = Math.atan2(dx, dz) - yaw;
+      const blend = snap ? 1 : 1 - Math.exp(-10 * dt);
+      yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * blend;
+      const tilt = Math.atan2(pawn.position.y - point.y - 1.5, Math.max(2, Math.hypot(dx, dz)));
+      pitch += (THREE.MathUtils.clamp(tilt, -.40, .85) - pitch) * blend;
+    },
     recenter() { yaw = pitch = 0; },
     jump() {
       if (lift === 0 && verticalSpeed === 0) verticalSpeed = 6.4;
     },
     fly(dt, sideways, forward, climb, fast) {
       const direction = movement(sideways, forward);
-      const speed = fast ? 17 : 8;
-      pawn.position.x += direction.x * speed * dt;
-      pawn.position.z += direction.y * speed * dt;
-      pawn.position.y = THREE.MathUtils.clamp(pawn.position.y + climb * dt * 6, .5, 75);
+      const speed = fast ? 24 : 8;
+      const bank = fast && forward > 0 && !climb ? THREE.MathUtils.clamp(-pitch, -.9, .9) : 0;
+      pawn.position.x += direction.x * speed * Math.cos(bank) * dt;
+      pawn.position.z += direction.y * speed * Math.cos(bank) * dt;
+      const vertical = climb ? climb * (fast ? 12 : 6) : Math.sin(bank) * speed * forward;
+      pawn.position.y = THREE.MathUtils.clamp(pawn.position.y + vertical * dt, .5, 75);
       pawn.rotation.set(0, yaw + Math.PI, 0, 'YXZ');
     },
     walk(dt, sideways, forward, sprint, traveler, reducedMotion, portals, sneak) {
@@ -81,14 +91,15 @@ export function createController(pawn) {
     frame(camera, airborne, obstacles) {
       const angle = yaw;
       const elevation = THREE.MathUtils.clamp((airborne ? .18 : .29) + pitch, -.30, 1.25);
-      const distance = airborne ? 6.9 : 5.8;
+      const distance = airborne ? 7.2 : 6.6;
       const x = Math.sin(angle), z = Math.cos(angle);
       const baseY = airborne ? pawn.position.y + 1.65 : floor + 1.45 + lift * .45;
-      camera.position.set(pawn.position.x + x * Math.cos(elevation) * distance,
+      const shoulder = airborne ? .5 : .95;
+      camera.position.set(pawn.position.x + shoulder * z + x * Math.cos(elevation) * distance,
         Math.max(floor + .45, baseY + Math.sin(elevation) * distance),
-        pawn.position.z + z * Math.cos(elevation) * distance);
+        pawn.position.z - shoulder * x + z * Math.cos(elevation) * distance);
       const lead = airborne ? 4.5 : .55;
-      look.set(pawn.position.x - x * lead, baseY, pawn.position.z - z * lead);
+      look.set(pawn.position.x + shoulder * z - x * lead, baseY, pawn.position.z - shoulder * x - z * lead);
       if (obstacles) {
         obstruction.ray.origin.copy(look);
         obstruction.ray.direction.copy(camera.position).sub(look);

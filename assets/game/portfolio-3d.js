@@ -5,6 +5,7 @@ import { addSanctuary, compassRose, makeRelic } from './portfolio-3d-sanctuary.j
 
 import { createPassage, dressAirgate, placeAirgate } from './portfolio-3d-airgate.js';
 import { createController, readStick, constrainToPlaza, floor, plazaCenterZ } from './portfolio-3d-controller.js';
+import { addHighlands } from './portfolio-3d-highlands.js';
 import { createFlight } from './portfolio-3d-flight.js';
 import { createTraveler } from './portfolio-3d-traveler.js';
 
@@ -35,25 +36,6 @@ function frame(outerWidth, innerWidth, bottom, depth) {
   });
 }
 
-function makeStars() {
-  const vertices = [];
-  const colors = [];
-  const tint = new THREE.Color();
-  for (let i = 0; i < 1800; i++) {
-    const radius = 22 + Math.random() * 64;
-    const angle = Math.random() * Math.PI * 2;
-    vertices.push(Math.cos(angle) * radius, Math.random() * 70 - 27, Math.sin(angle) * radius);
-    tint.setHSL(0.50 + Math.random() * 0.19, 0.28, 0.37 + Math.random() * 0.59);
-    colors.push(tint.r, tint.g, tint.b);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  return new THREE.Points(geometry, new THREE.PointsMaterial({
-    size: 0.10, vertexColors: true, opacity: 0.85, transparent: true, fog: false, depthWrite: false,
-  }));
-}
-
 function boardLabel(text, textScale) {
   const canvas = document.createElement('canvas');
   canvas.width = 384 * textScale;
@@ -75,8 +57,8 @@ function boardLabel(text, textScale) {
   ctx.stroke();
   ctx.fillStyle = '#fff4d4';
   ctx.textAlign = 'center';
-  ctx.font = '54px Georgia';
-  ctx.fillText(text, 192, 83, 348);
+  ctx.font = 'italic 800 44px system-ui';
+  ctx.fillText(text.toUpperCase(), 192, 80, 328);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false }));
@@ -97,7 +79,8 @@ function slateTexture() {
       const u = x * Math.PI / 128, v = y * Math.PI / 128;
       const stratum = Math.sin(3 * u + 2 * v + 1.5 * Math.sin(v - u));
       const vein = Math.pow(.5 + .5 * Math.cos(5 * u + 4 * v + 2 * stratum), 15);
-      const grain = 171 + 13 * stratum + 22 * vein + Math.random() * 13;
+      const joint = Math.min(y % 64, (x + (Math.floor(y / 64) % 2) * 64) % 128);
+      const grain = (joint < 2 ? 153 : 223) + 3 * stratum + 2 * vein + Math.random() * 4;
       const offset = (y * 256 + x) * 4;
       pixels.data.set([grain, grain + 3, grain + 8, 255], offset);
     }
@@ -112,7 +95,7 @@ function slateTexture() {
 
 function addPlaza(scene) {
   const map = slateTexture();
-  const stone = new THREE.MeshStandardMaterial({ color: 0x67667c, map, bumpMap: map, bumpScale: .055, roughness: .71, metalness: .13 });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xd5d3c2, map, bumpMap: map, bumpScale: .055, roughness: .87, metalness: .03 });
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(14, 14.4, 0.34, 80), stone);
   plaza.position.set(0, floor - plaza.geometry.parameters.height / 2, -1);
   plaza.receiveShadow = true;
@@ -159,34 +142,35 @@ function portalWindow(geometry, tint, thumbnail, grain) {
       uniform float opening;
       varying vec2 panel;
       void main() {
-        vec2 p = panel - vec2(0.0, 1.59);
+        float seam = abs(panel.x);
+        float slide = opening * .95;
+        if (seam < slide) discard;
+        vec2 leaf = vec2(sign(panel.x) * (seam-slide), panel.y);
+        vec2 p = leaf - vec2(0.0, 1.59);
         float radiance = exp(-1.8 * length(vec2(p.x * 1.9, p.y * 0.60)));
         float bands = sin(panel.y * 5.0 - panel.x * 3.5 + time * 0.85) * 0.5 + 0.5;
         float edges = pow(abs(panel.x) / 0.90, 3.0);
-        vec2 woodUV = vec2(panel.x / 1.86 + .5, (panel.y - .24) / 2.84);
+        vec2 woodUV = vec2(leaf.x / 1.86 + .5, (panel.y - .24) / 2.84);
         vec3 wood = texture2D(grain, woodUV).rgb;
         vec3 color = wood * vec3(.96, .74, .50) + vec3(.012, .009, .007)
           + tint * (.025 + radiance * (.07 + highlight * .15) + bands * .025 + edges * .06);
         // Recessed panels below the print catch light along their bevels.
-        vec2 molding = abs(vec2(abs(panel.x) - .41, panel.y - .90)) - vec2(.31, .46);
+        vec2 molding = abs(vec2(abs(leaf.x) - .41, panel.y - .90)) - vec2(.31, .46);
         float bevel = max(molding.x, molding.y);
         color *= mix(.68, 1.0, smoothstep(-.022, .0, bevel));
         color += vec3(.20, .12, .047) * (1.0 - smoothstep(.003, .014, abs(bevel)));
         // Inscribe the whole image in the rectangle below the curved crown.
         vec2 size = vec2(min(1.48, 1.04 * photoAspect), min(1.04, 1.48 / photoAspect));
-        vec2 local = panel - vec2(0.0, 2.09);
+        vec2 local = leaf - vec2(0.0, 2.09);
         vec2 outside = abs(local) - .5 * size;
         float border = max(outside.x, outside.y);
         if (border <= .025) {
           if (border > 0.0) color = mix(vec3(.23,.13,.055), vec3(.67,.45,.18), smoothstep(.0,.016,border));
           else color = texture2D(thumbnail, local / size + .5).rgb;
         }
-        if (opening > 0.0) {
-          float radius = length(p * vec2(1.0, .68));
-          float lip = opening * 1.7;
-          if (radius < lip) discard;
-          color += tint * (1.0 - smoothstep(0.0, .23, radius - lip)) * 3.0;
-        }
+        float joint = abs(leaf.x);
+        color *= mix(.42, 1., smoothstep(.0,.009,joint));
+        color += tint * opening * (1.-smoothstep(.0,.045,joint))*2.;
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }
@@ -204,11 +188,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     Math.floor(renderer.capabilities.maxTextureSize / 780));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x090d1b);
-  scene.fog = new THREE.FogExp2(0x090d1b, 0.018);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 150);
-  scene.add(new THREE.HemisphereLight(0xc8dafe, 0x3b2539, 1.55));
-  const key = new THREE.DirectionalLight(0xffdcaf, 2.2);
+  scene.background = new THREE.Color(0xaad8df);
+  scene.fog = new THREE.FogExp2(0xaad8df, .0075);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 280);
+  scene.add(new THREE.HemisphereLight(0xd7f2ff, 0x9f8797, 1.18));
+  const key = new THREE.DirectionalLight(0xffe5b3, 2.4);
   key.position.set(-14, 29, 17);
   scene.add(key);
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -220,7 +204,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const rim = new THREE.DirectionalLight(0xa0bcff, .85);
   rim.position.set(7, 6, -9);
   scene.add(rim);
-  scene.add(makeStars());
+  addHighlands(scene);
   const ruins = new THREE.Group();
   ruins.position.z = -31;
   scene.add(ruins);
@@ -244,9 +228,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const traveler = createTraveler(refresh);
   const pawn = traveler.body;
   pawn.traverse(part => { if (part.isMesh) part.castShadow = true; });
-  const flight = createFlight();
+  const flight = createFlight(renderer);
   const controller = createController(pawn);
-  scene.add(pawn, flight.stars);
+  scene.background = flight.skyMap.texture;
+  scene.add(pawn);
+  pawn.add(flight.wake);
   let move;
   const pathGeometry = new THREE.PlaneGeometry(.45, .88);
   const pathMaterial = new THREE.MeshBasicMaterial({ color: 0xd5b879, transparent: true, opacity: .6 });
@@ -451,7 +437,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   let lastSpace = -Infinity;
   const lastMovementTap = new Map();
   const sprintKeys = new Set();
-  const fast = () => sprintKeys.size > 0 || speedToggled || padFast;
+  const fast = () => held.has('b') || sprintKeys.size > 0 || speedToggled || padFast;
   function resetSpeed() {
     shiftHeld = speedToggled = false;
     lastSpace = -Infinity;
@@ -519,20 +505,53 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     if (chart.value) navigate(chart.value);
     chart.value = '';
   }, { signal });
+  const lockButton = document.querySelector('#world-lock');
+  const nextButton = document.querySelector('#world-target');
+  let lockedPortal = null, padLock = false, padNext = false;
+  function lock(portal) {
+    lockedPortal = portal;
+    lockButton.setAttribute('aria-pressed', String(Boolean(portal)));
+    lockButton.textContent = portal ? 'Unlock ' + portal.link.textContent : 'Lock On';
+    nextButton.disabled = !portal;
+  }
+  function toggleLock() {
+    if (mapOpen || exhibitOpen || move || transfer) return;
+    if (lockedPortal) { lock(null); refresh(); return; }
+    camera.updateMatrixWorld();
+    let best = null, score = Infinity;
+    for (const portal of portals) {
+      projected.copy(portal.stand.position);
+      projected.y += 3;
+      projected.project(camera);
+      const behind = projected.z > 1 || projected.z < -1;
+      const rank = (behind ? 10 : 0) + Math.hypot(projected.x, projected.y)
+        + pawn.position.distanceTo(portal.stand.position) * .004;
+      if (rank < score) { score = rank; best = portal; }
+    }
+    lock(best);
+    refresh();
+  }
+  function nextTarget() {
+    if (!lockedPortal) return;
+    lock(portals[(portals.indexOf(lockedPortal) + 1) % portals.length]);
+    refresh();
+  }
+  lockButton.addEventListener('click', toggleLock, {signal});
+  nextButton.addEventListener('click', nextTarget, {signal});
   const mapHint = walkHint.textContent;
-  const flightHint = 'WASD to Fly · Space to Rise · Shift to Descend · Double-Tap Space to Land';
+  const flightHint = 'WASD to Fly · Space to Rise · Shift to Descend · Hold B to Boost · Q to Lock On';
 
   function setFlight(active, direction, keepView = false, cameraPitch = 0) {
     controller.reset(keepView ? undefined : direction + Math.PI, cameraPitch);
     flying = active;
     jumpButton.textContent = active ? 'Ascend' : 'Jump';
-    padHint.textContent = active ? 'L Stick to Fly · R Stick to Look · A/B Up/Down · X to Land · RT to Boost · Y to Enter'
-      : 'L Stick to Move · R Stick to Look · A to Jump · X to Fly · RT to Sprint · Y to Enter';
+    padHint.textContent = active ? 'L Stick to Fly · R Stick to Look · A/B Up/Down · X to Land · LT/RT to Boost · RB Lock · LB Cycle · Y to Enter'
+      : 'L Stick to Move · R Stick to Look · A to Jump · X to Fly · LT/RT to Sprint · RB Lock · LB Cycle · Y to Enter';
     speedButton.textContent = active ? 'Boost' : 'Sprint';
     nearest = null;
     nearestButton.disabled = true;
     flyButton.textContent = active ? 'Land' : 'Fly';
-    flyButton.title = active ? 'Land on the Plaza' : 'Fly Through Space';
+    flyButton.title = active ? 'Land on the Plaza' : 'Fly Above the Plaza';
     chart.hidden = false;
     descendButton.disabled = !active;
     chart.disabled = false;
@@ -568,6 +587,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     chart.hidden = exhibitOpen || mapOpen;
     zoomBar.hidden = !mapOpen;
     container.toggleAttribute('data-pan', mapOpen);
+    if ((mapOpen || exhibitOpen) && lockedPortal) lock(null);
+    lockButton.disabled = mapOpen || exhibitOpen;
     camera.zoom = mapOpen ? mapZoom : 1;
     walkHint.textContent = mapOpen ? 'Arrows to Pan · + / − to Zoom · 0 to Reset · M to Resume'
       : flying ? flightHint : mapHint;
@@ -642,6 +663,10 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       event.preventDefault();
       held.set(key, 'look-' + key);
       refresh();
+    } else if (key === 'q' || key === 'r') {
+      if (!event.repeat) key === 'q' ? toggleLock() : nextTarget();
+    } else if (key === 'b') {
+      if (!event.repeat) setDirection(key, 'boost');
     } else if (key === 'shift') {
       shiftHeld = true;
       refresh();
@@ -707,6 +732,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
 
   function navigate(id) {
     if (move || exhibitOpen) return;
+    lock(null);
     viewBlend = transfer = undefined;
     releaseMouse();
     held.clear();
@@ -735,7 +761,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     const pad = padIndex !== undefined && document.hasFocus() && !guide.open && !mapOpen && !exhibitOpen && !move ? connectedPad() : null;
     readStick(pad, 0, leftStick);
     readStick(pad, 2, rightStick);
-    padFast = Boolean(pad?.buttons[7]?.pressed);
+    padFast = Boolean(pad?.buttons[6]?.pressed || pad?.buttons[7]?.pressed);
+    const lockHeld = Boolean(pad?.buttons[5]?.pressed), nextHeld = Boolean(pad?.buttons[4]?.pressed);
+    if (lockHeld && !padLock) toggleLock();
+    if (nextHeld && !padNext) nextTarget();
+    padLock = lockHeld;
+    padNext = nextHeld;
     const action = Boolean(pad?.buttons[0]?.pressed), enter = Boolean(pad?.buttons[3]?.pressed);
     const tapped = action && !padAction, interacted = enter && !padEnter;
     padAction = action;
@@ -754,13 +785,15 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     const exploring = !guide.open && !mapOpen && !exhibitOpen && !move && !transfer;
     if (exploring) controller.orbit((Number(dirs.has('look-l')) - Number(dirs.has('look-j'))) * dt * 400,
       (Number(dirs.has('look-k')) - Number(dirs.has('look-i'))) * dt * 300);
+    if (exploring && lockedPortal) controller.track(lockedPortal.stand.position, dt, motion.matches);
     if (flying && exploring) {
       previousFlight.copy(pawn.position);
       const rise = dirs.has('rise') || action;
       const lower = dirs.has('lower') || shiftHeld || Boolean(pad?.buttons[1]?.pressed);
       const climb = Number(rise) - Number(lower);
-      controller.fly(dt, sideways, forward, climb, fast());
-      traveler.animateFlight(dt, sideways, forward, climb, fast(), motion.matches);
+      const thrust = fast() && !sideways && !forward && !climb ? 1 : forward;
+      controller.fly(dt, sideways, thrust, climb, fast());
+      traveler.animateFlight(dt, sideways, thrust, climb, fast(), motion.matches);
       controller.frame(camera, true);
       nearest = null;
       let nearestDistance = 4.2;
@@ -851,12 +884,13 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       camera.quaternion.slerp(viewBlend.rotation, 1 - t);
       if (t === 1) viewBlend = undefined;
     }
-    flight.updateBackdrop(camera);
+    flight.wake.visible = flying && exploring && fast() && !motion.matches;
     camera.updateMatrixWorld();
 
     portals.forEach(({ id, stand, link, inlay, panel, orb, nameplate }, index) => {
-      const active = id === move?.id || id === nearest?.id || id === hovered || id === focused || link.hasAttribute('aria-current');
+      const active = id === lockedPortal?.id || id === move?.id || id === nearest?.id || id === hovered || id === focused || link.hasAttribute('aria-current');
       link.classList.toggle('is-highlighted', active);
+      link.classList.toggle('is-locked', id === lockedPortal?.id);
       inlay.material.emissiveIntensity = active ? 1.5 : 0.56;
       panel.material.uniforms.time.value = time;
       panel.material.uniforms.highlight.value = active ? 1 : 0;
@@ -879,7 +913,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   }
 
   function needsFrames() {
-    return Boolean(transfer || viewBlend) || !motion.matches || held.size || (flying && shiftHeld)
+    return Boolean(transfer || viewBlend) || !motion.matches || held.size || (flying && (shiftHeld || fast()))
       || (!flying && !exhibitOpen && controller.moving) || (padIndex !== undefined && !exhibitOpen);
   }
 
@@ -906,7 +940,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     width = Math.round(bounds.width);
     height = Math.round(bounds.height);
     const aspect = width / height;
-    camera.fov = exhibitOpen ? 36 : 47;
+    camera.fov = exhibitOpen ? 36 : 52;
     if (exhibitOpen) {
       readingPortal.plaque.object.getWorldPosition(target);
       // Keep the eye between the gate and the plaque on tall screens.
@@ -1076,6 +1110,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     caption.textContent = '';
     veil.style.opacity = 0;
     key.shadow.dispose();
+    flight.skyMap.dispose();
     groundTexture.dispose();
     doorGrain.dispose();
     portals.forEach(({ panel }) => panel.material.uniforms.thumbnail.value.dispose());
@@ -1124,7 +1159,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       exhibitOpen = Boolean(exhibit);
       readingPortal = exhibit ? portals.find(portal => portal.id === exhibit.id) : null;
       if (!initialized) {
-        faceEntrance(portals.find(portal => portal.id === 'projects'), false);
+        pawn.position.set(0, airborne ? 2.35 : floor, 12);
+        setFlight(airborne, Math.PI, false, -.26);
       } else if (changingMode) {
         const from = pawn.position.clone();
         const to = from.clone();

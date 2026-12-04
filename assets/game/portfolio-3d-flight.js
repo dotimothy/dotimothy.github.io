@@ -1,92 +1,63 @@
 import * as THREE from '../vendor/three/three.module.js';
 
-// Wrap a volume of stars around the camera. Each point stays fixed in world
-// space until it leaves the visible radius, even on long flights.
-export function createFlight() {
-  const seeds = new Float32Array(1800 * 3);
-  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random() * 80;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
-  const stars = new THREE.Points(geometry, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+// Direction-space sky stays continuous through camera orbits and long flights.
+export function createFlight(renderer) {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
     vertexShader: `
-      varying float glow;
-      varying float tint;
+      varying vec3 bearing;
       void main() {
-        vec3 offset = mod(position - cameraPosition + 40.0, 80.0) - 40.0;
-        vec4 view = viewMatrix * vec4(cameraPosition + offset, 1.0);
-        glow = (1.0 - smoothstep(28.0, 39.0, length(offset))) * smoothstep(0.5, 3.0, -view.z);
-        tint = fract(position.x);
-        gl_Position = projectionMatrix * view;
-        gl_PointSize = clamp((28.0 + 24.0 * tint) / max(1.0, -view.z), 1.4, 7.0);
+        bearing = position;
+        vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.);
+        gl_Position = clip.xyww;
       }`,
     fragmentShader: `
-      varying float glow;
-      varying float tint;
+      varying vec3 bearing;
+      float hash(vec2 p) { return fract(sin(mod(dot(p, vec2(127.1,311.7)), 6.28318))*43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)), hash(i+1.),f.x),f.y);
+      }
+      float clouds(vec2 p) {
+        return .55*noise(p)+.26*noise(p*2.13)+.13*noise(p*4.26)+.06*noise(p*9.);
+      }
       void main() {
-        vec3 color = mix(vec3(0.62, 0.81, 1.0), vec3(1.0, 0.86, 0.60), tint);
-        gl_FragColor = vec4(color, glow * (1.0 - smoothstep(0.15, 0.5, length(gl_PointCoord - 0.5))));
+        vec3 d = normalize(bearing);
+        vec3 color = mix(vec3(.56,.85,.92),vec3(.025,.25,.65),smoothstep(-.10,.72,d.y));
+        vec2 p = d.xz / max(.08, d.y+.14);
+        float n = clouds(p*1.65);
+        float mask = smoothstep(.50,.55,n)*smoothstep(-.07,.10,d.y);
+        vec3 cloud = mix(vec3(.52,.72,.87),vec3(1.,.97,.83),smoothstep(.50,.59,n+.04*d.y));
+        color = mix(color,cloud,mask*.94);
+        float sun = distance(d,normalize(vec3(-.62,.34,-1.)));
+        color += vec3(.45,.29,.11)*exp(-sun*9.) + vec3(.9,.8,.55)*(1.-smoothstep(.046,.049,sun));
+        gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }`,
   }));
-  stars.frustumCulled = false;
-  stars.visible = true;
+  sky.frustumCulled = false;
+  // Bake the static sky once so the cloud shader costs nothing per flight frame.
+  const backdrop = new THREE.Scene();
+  backdrop.add(sky);
+  const skyMap = new THREE.WebGLCubeRenderTarget(512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  new THREE.CubeCamera(.1, 2, skyMap).update(renderer, backdrop);
+  sky.geometry.dispose();
+  sky.material.dispose();
 
-  // Distant clouds turn with the view while nearby stars pass the traveler.
-  const dome = new THREE.SphereGeometry(95, 128, 80);
-  const normals = dome.getAttribute('normal');
-  const colors = [];
-  const night = new THREE.Color(0x080c1d), violet = new THREE.Color(0x56466c);
-  const blue = new THREE.Color(0x2e516c), color = new THREE.Color();
-  for (let i = 0; i < normals.count; i++) {
-    const x = normals.getX(i), y = normals.getY(i), z = normals.getZ(i);
-    const wave = Math.sin(11 * x + 6 * z) * Math.cos(9 * z - 2 * y);
-    const latitude = y + .29 * x - .18 * z + .04 * wave;
-    const band = Math.exp(-24 * latitude * latitude);
-    const cloud = .48 + .20 * wave + .15 * Math.cos(23 * x + 15 * z + 4 * wave)
-      + .08 * Math.sin(39 * z + 6 * wave);
-    color.copy(violet).lerp(blue, .5 + .5 * Math.sin(4 * z - 2 * x));
-    color.lerp(night, 1 - band * cloud);
-    colors.push(color.r, color.g, color.b);
+  // Long tapered strokes follow the player's heading during powered flight.
+  const vertices = [];
+  for (let i = 0; i < 12; i++) {
+    const angle = i * Math.PI / 6;
+    const x = .56 * Math.cos(angle), y = .58 * Math.sin(angle);
+    const width = .032 + .012 * (i % 3);
+    vertices.push(x-width, y+.94, -.12, x+width, y+.94, -.12,
+      x*.54, .96+y*.54, -1.25-(i%4)*.38);
   }
-  dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const galaxy = new THREE.Mesh(dome, new THREE.MeshBasicMaterial({
-    vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false,
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  const wake = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    color: 0x93f9ff, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false,
   }));
-  galaxy.renderOrder = -2;
-  stars.add(galaxy);
-  // Cloud banks lie below the routes and give the islands a visible horizon
-  // that moves independently of the far galaxy as the traveler banks.
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 96;
-  const ctx = canvas.getContext('2d');
-  for (let i = 0; i < 30; i++) {
-    const t = i / 29;
-    const x = 38 + 178 * t;
-    const y = 54 - 16 * Math.sin(Math.PI * t) + 9 * Math.sin(i * 2.3);
-    const radius = 19 + 15 * Math.sin(Math.PI * t);
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    glow.addColorStop(0, 'rgba(207,197,219,.29)');
-    glow.addColorStop(.54, 'rgba(143,154,199,.20)');
-    glow.addColorStop(1, 'rgba(127,141,185,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-  const cloudMap = new THREE.CanvasTexture(canvas);
-  cloudMap.colorSpace = THREE.SRGBColorSpace;
-  const vapor = new THREE.SpriteMaterial({ map: cloudMap, transparent: true, opacity: .64, depthWrite: false });
-  for (let i = 0; i < 32; i++) {
-    const angle = i * 2.4, radius = 32 + (i % 5) * 9;
-    const cloud = new THREE.Sprite(vapor);
-    cloud.position.set(Math.cos(angle) * radius, -7 + 4 * Math.sin(i * 1.7), Math.sin(angle) * radius - 8);
-    cloud.scale.set(17 + i % 11, 4 + i % 4, 1);
-    stars.add(cloud);
-  }
-  return {
-    stars,
-    updateBackdrop(camera) {
-      galaxy.position.copy(camera.position);
-    },
-  };
+  wake.visible = false;
+  return { skyMap, wake };
 }

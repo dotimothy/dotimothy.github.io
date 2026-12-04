@@ -3,5 +3,8 @@ import { createTraveler as buildTraveler } from '../../NPS/assets/traveler/trave
 
 export function createTraveler(refresh) {
   const portrait = new URL('./img/bust-cutout.webp', import.meta.url);
-  return buildTraveler(THREE, refresh, portrait);
+  const ramp = new THREE.DataTexture(new Uint8Array([45, 87, 185, 248]), 4, 1, THREE.RedFormat);
+  ramp.needsUpdate = true;
+  const traveler = buildTraveler(THREE, refresh, portrait, false, ramp);
+  return { ...traveler, dispose() { ramp.dispose(); traveler.dispose(); } };
 }

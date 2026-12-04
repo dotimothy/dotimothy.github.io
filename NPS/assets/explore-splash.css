@@ -5,10 +5,6 @@
 }
 #explore-splash[open] { display:grid; place-items:center; }
 #explore-splash::backdrop { background:transparent; }
-.portfolio-world {
-  --splash-scene:linear-gradient(#070b1fc7,#080e23cf), url("../../assets/game/img/scene/title-1100.avif") center/cover, #080e23;
-  --door-wood:url("../../assets/game/img/door-grain.webp");
-}
 .landing {
   --splash-scene:linear-gradient(#07171094,#05150dd1), url("scenes/forest.webp") center/cover, #101a13;
   --door-wood:url("terrain/weathered_planks.webp");
