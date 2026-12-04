@@ -87,14 +87,38 @@
   z-index: 1;
 }
 
-.linktree-share .share-button {
+.linktree-share .share-button,
+.linktree-stats-trigger {
   min-height: 44px;
   padding-inline: 20px;
   font-size: 0.9375rem;
 }
 
-.share-button[hidden] {
+.linktree-stats-trigger {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.share-button[hidden],
+.linktree-stats-trigger[hidden] {
   display: none;
+}
+
+.linktree-stats {
+  width: min(100% - 2rem, 27rem);
+  max-height: calc(100svh - 2rem);
+  overflow: auto;
+  color: var(--ink);
+}
+
+.linktree-stats::backdrop {
+  background: rgb(2 3 10 / 0.82);
+}
+
+.linktree-stats-count {
+  margin: 0.65em 0 0;
+  color: var(--brass-hi);
 }
 
 .share-status:not(:empty) {
