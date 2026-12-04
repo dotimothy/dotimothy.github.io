@@ -373,6 +373,11 @@ body:has(.site-chat[open]) .chat-launch { display: none; }
 .chat-log .chat-message-user { justify-self: end; background: #293e61; }
 .chat-speaker { display: block; margin-bottom: 4px; color: var(--brass-hi); font-size: .85rem; }
 .chat-message-body { white-space: pre-wrap; }
+.chat-message-body.is-reading { box-shadow: -3px 0 var(--chat-gold); }
+::highlight(chat-spoken) { background-color: #ffe29d; color: #151b2b; }
+@supports not selector(::highlight(chat-spoken)) {
+  .chat-message-body.is-reading { background-color: #37415d; }
+}
 .chat-message-body.is-formatted { white-space: normal; }
 .chat-message-body > :not(:last-child) { margin-block: 0 .75em; }
 .chat-message-body > :last-child { margin-bottom: 0; }

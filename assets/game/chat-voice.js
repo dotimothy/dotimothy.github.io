@@ -1,5 +1,48 @@
 const maxRecordingMs = 30_000;
 
+// Keep utterance offsets tied to the rendered nodes, including inline Markdown.
+function readAlong(content) {
+  let text = '';
+  const parts = [];
+  function visit(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.length) {
+        parts.push({node, start: text.length, end: text.length + node.length});
+        text += node.data;
+      }
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches('.katex-html, annotation')) return;
+    if (node.matches('br')) text += '\n';
+    for (const child of node.childNodes) visit(child);
+    if (node.matches('p, li, pre, td, th, h1, h2, h3, h4, h5, h6')) text += '\n';
+  }
+  visit(content);
+
+  function highlight(start, end) {
+    content.classList.add('is-reading');
+    if (!window.CSS?.highlights || !window.Highlight) return;
+    const ranges = [];
+    for (const part of parts) {
+      if (part.end <= start || part.start >= end) continue;
+      const range = new Range();
+      const math = part.node.parentElement.closest('.katex');
+      if (math) range.selectNodeContents(math);
+      else {
+        range.setStart(part.node, Math.max(start - part.start, 0));
+        range.setEnd(part.node, Math.min(end, part.end) - part.start);
+      }
+      ranges.push(range);
+    }
+    CSS.highlights.set('chat-spoken', new Highlight(...ranges));
+  }
+  function clear() {
+    content.classList.remove('is-reading');
+    window.CSS?.highlights?.delete('chat-spoken');
+  }
+  return {text, highlight, clear};
+}
+
 export function setupChatVoice(chat, input) {
   const mic = chat.querySelector('#chat-mic');
   const status = chat.querySelector('#chat-voice-status');
@@ -157,6 +200,7 @@ export function setupChatVoice(chat, input) {
 
   function stopSpeaking() {
     if (!playback) return;
+    playback.reading.clear();
     playback.button.textContent = 'Read Aloud';
     playback = undefined;
     synthesizer.cancel();
@@ -186,28 +230,49 @@ export function setupChatVoice(chat, input) {
       }
       stopSpeaking();
       status.textContent = '';
-      const readable = content.cloneNode(true);
-      readable.querySelectorAll('.katex-html, .katex annotation').forEach((element) => element.remove());
-      const spokenText = readable.innerText || readable.textContent || text;
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-      const current = { button, utterance };
+      const reading = readAlong(content);
+      const sentences = typeof Intl.Segmenter === 'function'
+        ? [...new Intl.Segmenter(language, {granularity: 'sentence'}).segment(reading.text)]
+        : [{index: 0, segment: reading.text}];
+      const queue = sentences.filter(({segment}) => segment.trim());
+      if (!queue.length) return;
+      const current = {button, reading};
       playback = current;
       button.textContent = 'Stop Reading';
-      utterance.onend = utterance.onerror = (event) => {
-        if (playback !== current) return;
+      let next = 0;
+      function finish(failed) {
+        reading.clear();
         playback = undefined;
         button.textContent = 'Read Aloud';
-        if (event.type === 'error') status.textContent = 'Couldn’t Read This Reply Aloud.';
-      };
-      try {
-        synthesizer.speak(utterance);
-      } catch {
-        playback = undefined;
-        button.textContent = 'Read Aloud';
-        status.textContent = 'Couldn’t Read This Reply Aloud.';
+        if (failed) status.textContent = 'Couldn’t Read This Reply Aloud.';
       }
+      function speakNext() {
+        const {segment, index} = queue[next++];
+        const utterance = new SpeechSynthesisUtterance(segment);
+        current.utterance = utterance;
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+        utterance.onstart = () => {
+          if (playback === current) reading.highlight(index, index + segment.trimEnd().length);
+        };
+        utterance.onboundary = ({name, charIndex, charLength}) => {
+          if (playback !== current || name !== 'word') return;
+          const length = charLength || segment.slice(charIndex).match(/^\S+/u)?.[0].length;
+          if (length) reading.highlight(index + charIndex, index + Math.min(segment.length, charIndex + length));
+        };
+        utterance.onend = () => {
+          if (playback !== current) return;
+          if (next < queue.length) speakNext();
+          else finish(false);
+        };
+        utterance.onerror = () => { if (playback === current) finish(true); };
+        try {
+          synthesizer.speak(utterance);
+        } catch {
+          finish(true);
+        }
+      }
+      speakNext();
     });
     row.append(button);
   }

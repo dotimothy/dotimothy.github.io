@@ -173,7 +173,7 @@ const modelRows = Object.entries(models).map(([key, model]) => {
   actions.className = 'chat-row-actions';
   const buttons = {};
   for (const [action, label] of Object.entries({
-    download: 'Download', load: 'Load', temporary: 'Load Without Saving', unload: 'Unload', delete: 'Delete',
+    download: 'Download', load: 'Load Model', temporary: 'Load Without Saving', unload: 'Unload', delete: 'Delete',
   })) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -301,9 +301,9 @@ function savePreferences(next) {
 
 let markdownRenderer;
 function renderMessage(element, text) {
-  if (!element || !text) return;
+  if (!element || !text) return Promise.resolve();
   markdownRenderer ??= import('./chat-markdown.js').then(({ renderChatMarkdown }) => renderChatMarkdown);
-  markdownRenderer.then((render) => {
+  return markdownRenderer.then((render) => {
     if (!element.isConnected) return;
     const nearBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 96;
     render(element, text);
@@ -363,14 +363,15 @@ function finishAnswer(text, message) {
   answer.data = text;
   const content = answer.parentElement;
   delete content.parentElement.dataset.pending;
-  renderMessage(content, text);
+  renderMessage(content, text).then(() => {
+    if (content.isConnected) voice.addReadButton(content.parentElement, text, content);
+  });
   if (parkSource && message === 'Reply ready.') {
     const link = document.createElement('a');
     link.href = parkSource.href;
     link.textContent = parkSource.label;
     content.parentElement.append(link);
   }
-  voice.addReadButton(content.parentElement, text, content);
   scroll.scrollTop = scroll.scrollHeight;
   state = 'ready';
   status.textContent = message;
@@ -534,7 +535,7 @@ async function changeStorage(operation, key) {
             showOperation(`${label} · Downloading File ${file} of ${total}…`);
           }
         }, controller.signal);
-        message = 'Download complete. Choose Load model to start chatting.';
+        message = 'Download complete. Choose Load Model to start chatting.';
       } else {
         if (worker && preferences.model === key) await unloadModel();
         showOperation('Deleting downloaded files…');
