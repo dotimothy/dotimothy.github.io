@@ -162,6 +162,7 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
   traveler.scale.setScalar(1.22);
   return {
     body: traveler,
+    pose,
     glide(active) {
       flightPhase = 0;
       pose.rotation.set(0, 0, 0);

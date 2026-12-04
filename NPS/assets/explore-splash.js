@@ -11,10 +11,24 @@
   }
   splash.addEventListener('keydown', event => event.stopPropagation());
   splash.showModal();
-  const firstPaint = new Promise(resolve => requestAnimationFrame(() => resolve(performance.now())));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let pageTransition;
+  window.addEventListener('pagereveal', event => { pageTransition = event.viewTransition; }, {once:true});
+  const entrance = new Promise(resolve => requestAnimationFrame(async () => {
+    const start = performance.now();
+    if (splash.open && !reduced.matches) {
+      if (pageTransition) await pageTransition.finished;
+      else {
+        splash.classList.add('slide-in');
+        await Promise.allSettled(splash.getAnimations().map(animation => animation.finished));
+        splash.classList.remove('slide-in');
+      }
+    }
+    resolve(start);
+  }));
   window.addEventListener('explore-rendered', async () => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const paintedAt = await firstPaint;
+    if (!reduced.matches) {
+      const paintedAt = await entrance;
       await new Promise(resolve => setTimeout(resolve, Math.max(0, paintedAt + 700 - performance.now())));
       if (!splash.open) return;
       const leaves = splash.querySelectorAll('.vault-leaf');

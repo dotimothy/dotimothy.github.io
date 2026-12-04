@@ -234,6 +234,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   scene.background = flight.skyMap.texture;
   scene.add(pawn);
   scene.add(flight.wake);
+  traveler.pose.add(flight.aura);
   let move;
   const pathGeometry = new THREE.PlaneGeometry(.45, .88);
   const pathMaterial = new THREE.MeshBasicMaterial({ color: 0xd5b879, transparent: true, opacity: .6 });
@@ -898,6 +899,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       }
     }
     const time = motion.matches ? 0 : (now - start) * 0.001;
+    let auraOpacity = flying ? 1 : 0;
     if (transfer) {
       const t = motion.matches ? 1 : THREE.MathUtils.clamp((now - transfer.start) / transfer.duration, 0, 1);
       let travel, air, bend;
@@ -917,6 +919,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
         bend = .13 * air + .76 * Math.sin(Math.PI * recovery ** .65);
       }
       pawn.position.lerpVectors(transfer.from, transfer.to, travel);
+      auraOpacity = air;
       traveler.jumpToFlightPose(air, bend, dt);
       controller.frame(camera, flying);
       if (!flying) camera.position.y += pawn.position.y - floor;
@@ -940,6 +943,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       if (t === 1) viewBlend = undefined;
     }
     const boost = flying && exploring && !motion.matches ? controller.air.boost : 0;
+    flight.updateAura(move || exhibitOpen ? 0 : auraOpacity, controller.air.boost, time);
     flight.updateWake(pawn, controller.air, boost, time);
     if (exploring) {
       const fov = 52 + 11 * boost;

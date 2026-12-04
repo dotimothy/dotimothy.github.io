@@ -23,3 +23,19 @@
 .explore-door p,.explore-door a { color:inherit; font:600 clamp(.7rem,3.2cqw,1rem)/1.4 system-ui,sans-serif; letter-spacing:.07em; text-transform:uppercase; }
 .explore-door p { margin:0 0 .8em; }
 .explore-door a { display:inline-grid; place-items:center; min-height:44px; margin-top:.5em; text-underline-offset:.22em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#explore-splash[open])::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html:has(#explore-splash[open])::view-transition-new(root),
+  #explore-splash.slide-in {
+    animation: explore-slide-down 560ms cubic-bezier(.22,.75,.25,1) both;
+    mix-blend-mode: normal;
+  }
+  @keyframes explore-slide-down {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+  }
+}
