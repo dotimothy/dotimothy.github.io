@@ -23,9 +23,10 @@ if (counter) {
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(5000),
     });
-    if (response.ok) {
+    // GoatCounter returns a JSON count of zero with 404 for unrecorded pages.
+    if (response.ok || response.status === 404) {
       const { count } = await response.json();
-      if (typeof count === 'string' && count.trim()) {
+      if (typeof count === 'string' && count.trim() && (response.ok || count === '0')) {
         counter.querySelector('[data-visit-count]').textContent = count;
         counter.hidden = false;
       }
