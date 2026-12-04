@@ -35,10 +35,10 @@
 			</div>
 			<h1 class="wordmark">
 				<span class="linktree-bolt" aria-hidden="true">⚡</span>
-				<span>Timothy Do</span>
+				<span data-type-interval="60">Timothy Do</span>
 				<span class="linktree-bolt" aria-hidden="true">⚡</span>
 			</h1>
-			<p class="title-tag">Engineer, Euphonist, Entrepreneur</p>
+			<p class="title-tag" data-type-interval="27">Engineer, Euphonist, Entrepreneur</p>
 			<nav class="linktree-social" aria-label="Social profiles">
 				<a href="https://www.linkedin.com/in/do-timothy" target="_blank" rel="noopener">
 					<img src="contact/assets/css/images/social/linkedin.png" alt="LinkedIn" width="22" height="22">
@@ -91,6 +91,31 @@
 	</main>
 
 	<script>
+		let nextLetter = 160;
+		for (const line of document.querySelectorAll('[data-type-interval]')) {
+			const text = line.textContent;
+			const interval = Number(line.dataset.typeInterval);
+			line.style.setProperty('--letter-interval', `${interval}ms`);
+
+			const accessibleText = document.createElement('span');
+			accessibleText.className = 'sr-only';
+			accessibleText.textContent = text;
+
+			const visualText = document.createElement('span');
+			visualText.setAttribute('aria-hidden', 'true');
+			for (const character of text) {
+				const letter = document.createElement('span');
+				letter.className = 'linktree-letter';
+				letter.style.setProperty('--letter-delay', `${nextLetter}ms`);
+				letter.textContent = character;
+				visualText.append(letter);
+				nextLetter += interval;
+			}
+
+			line.replaceChildren(accessibleText, visualText);
+			nextLetter += 110;
+		}
+
 		const shareButton = document.querySelector('.share-button');
 		const shareStatus = document.querySelector('.share-status');
 
