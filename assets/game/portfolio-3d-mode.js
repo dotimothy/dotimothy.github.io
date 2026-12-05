@@ -80,7 +80,30 @@ function show(focus = false) {
   }
 }
 
+function finishEntrance() {
+  document.documentElement.classList.remove('entering-plaza');
+  status.replaceChildren();
+}
+
+function revealPlaza() {
+  if (!document.documentElement.classList.contains('entering-plaza') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finishEntrance();
+    return;
+  }
+  const fade = status.animate([{ opacity: 1 }, { opacity: 0 }], {
+    delay: Math.max(0, 950 - performance.now()),
+    duration: 650,
+    easing: 'ease-out',
+  });
+  fade.onfinish = () => {
+    if (!document.body.classList.contains('world-unavailable')) finishEntrance();
+  };
+}
+
 function fallback() {
+  status.getAnimations().forEach(animation => animation.cancel());
+  finishEntrance();
   scene?.dispose();
   scene = undefined;
   document.body.classList.remove('world-enhanced');
@@ -144,10 +167,10 @@ try {
   scene = mountPortfolio3D(stage, {
     onNavigate: go,
     onError: fallback,
+    onFirstFrame: revealPlaza,
     cardFor,
   });
   document.body.classList.add('world-enhanced');
-  status.textContent = '';
   show(document.activeElement === document.body);
 } catch {
   fallback();

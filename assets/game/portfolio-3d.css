@@ -126,3 +126,53 @@
   background:#152136ed; border:1px solid #b69a61; border-radius:4px; font:600 .9rem system-ui; cursor:pointer;
 }
 #world-stage:has(+ #world-menu[open]) #world-interact { visibility:hidden; }
+
+/* The 2D launch passes through the same cloudscape as the site's front door. */
+.entering-plaza #world-status {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #19273c;
+  color: #fff4dc;
+}
+.entering-plaza #world-status::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #16233888, #111c30a8),
+    url("img/sky-gate-clouds.webp") center / cover;
+}
+.entering-plaza #world-status span {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  font: 400 clamp(1.25rem, 3vw, 2.5rem)/1.2 Georgia, serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px #162338;
+}
+.entering-plaza #world-status span::before {
+  content: "";
+  box-sizing: border-box;
+  width: .85rem;
+  aspect-ratio: 1;
+  border: 1px solid #f7d69b;
+  transform: rotate(45deg);
+  background: radial-gradient(circle, #fff4ce 16%, transparent 25%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entering-plaza #world-status::before {
+    animation: plaza-cloud-approach 3s cubic-bezier(.15,.55,.35,1) both;
+  }
+  @keyframes plaza-cloud-approach {
+    to { transform: scale(1.16) translateY(-2%); }
+  }
+}

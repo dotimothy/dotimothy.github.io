@@ -7,6 +7,11 @@
   <title>3D Portfolio | The Tab of Timothy Do</title>
   <script type="module" src="../assets/js/analytics.js"></script>
   <link rel="icon" href="../assets/game/img/favicon.png">
+  <script>
+    if (!location.hash && new URLSearchParams(location.search).get('from') === '2d') {
+      document.documentElement.classList.add('entering-plaza');
+    }
+  </script>
   <link rel="stylesheet" href="../assets/css/page-transitions.css">
   <link rel="stylesheet" href="../assets/game/portfolio-3d.css">
 </head>
@@ -92,7 +97,7 @@
       </dl>
       <form method="dialog"><button autofocus>Resume</button><button id="world-look" type="button" hidden>Mouse Look</button></form>
     </dialog>
-    <p id="world-status" role="status">Entering the Plaza…</p>
+    <p id="world-status" role="status"><span>Entering the Plaza</span></p>
     <nav id="world-destinations" class="world-alternative" aria-label="Board destinations">
       <a href="#about">About</a>
       <a href="#experience">Experience</a>
@@ -103,6 +108,6 @@
     <noscript><p>Enable JavaScript to explore the board, or choose Return to 2D.</p></noscript>
   </main>
   <script src="../assets/game/projects.js"></script>
-  <script type="module" src="../assets/game/portfolio-3d-mode.js"></script>
+  <script type="module" src="../assets/game/portfolio-3d-mode.js" onerror="document.documentElement.classList.remove('entering-plaza')"></script>
 </body>
 </html>
