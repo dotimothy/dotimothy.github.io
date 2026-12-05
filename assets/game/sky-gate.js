@@ -1,15 +1,13 @@
 (() => {
-  const gate = document.querySelector('dialog.sky-gate');
+  const gate = document.querySelector('#site-splash');
   if (!gate?.showModal) return;
-  const home = gate.id === 'site-splash';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const enter = gate.querySelector('.gate-enter'),
     skip = gate.querySelector('.gate-skip');
   const entryKey = 'timothydo-entered';
   const arrivalTime = 5.25,
     passageTime = 2.85;
-  let worldReady = home,
-    frame,
+  let frame,
     fade,
     replayButton,
     generation = 0,
@@ -22,21 +20,17 @@
     gate.close();
     fade?.cancel();
     fade = undefined;
-    if (home) {
-      try {
-        sessionStorage.setItem(entryKey, 'yes');
-      } catch {
-        /* Storage is optional. */
-      }
+    try {
+      sessionStorage.setItem(entryKey, 'yes');
+    } catch {
+      /* Storage is optional. */
     }
-    const target = home
-      ? replayButton || document.querySelector('.title-menu a')
-      : document.querySelector('#world-stage canvas, #world-menu summary');
+    const target = replayButton || document.querySelector('.title-menu a');
     target?.focus({ preventScroll: true });
   }
 
   function revealSite() {
-    if (!gate.open || gate.dataset.stage !== 'inside' || !worldReady || fade) return;
+    if (!gate.open || gate.dataset.stage !== 'inside' || fade) return;
     if (reduced.matches || !gate.animate) {
       close();
       return;
@@ -123,34 +117,21 @@
       revealSite();
     }
   });
-  if (home) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => {
-        for (const button of document.querySelectorAll('[data-splash-replay]')) {
-          button.hidden = false;
-          button.addEventListener('click', () => open(button));
-        }
-      },
-      { once: true },
-    );
-    let visited = false;
-    try {
-      visited = sessionStorage.getItem(entryKey) === 'yes';
-    } catch {
-      /* Storage is optional. */
-    }
-    if (!visited && !location.hash && new URLSearchParams(location.search).get('view') !== '3d') open();
-  } else if (new URLSearchParams(location.search).get('from') === '2d') {
-    window.addEventListener(
-      'explore-rendered',
-      () => {
-        worldReady = true;
-        revealSite();
-      },
-      { once: true },
-    );
-    window.addEventListener('explore-unavailable', close, { once: true });
-    open();
+  document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+      for (const button of document.querySelectorAll('[data-splash-replay]')) {
+        button.hidden = false;
+        button.addEventListener('click', () => open(button));
+      }
+    },
+    { once: true },
+  );
+  let visited = false;
+  try {
+    visited = sessionStorage.getItem(entryKey) === 'yes';
+  } catch {
+    /* Storage is optional. */
   }
+  if (!visited && !location.hash && new URLSearchParams(location.search).get('view') !== '3d') open();
 })();
