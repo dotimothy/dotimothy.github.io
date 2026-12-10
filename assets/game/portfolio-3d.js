@@ -206,11 +206,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     Math.floor(renderer.capabilities.maxTextureSize / 780));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xbacfd9);
-  scene.fog = new THREE.FogExp2(0xbacfd9, .0075);
+  scene.background = new THREE.Color(0x142138);
+  scene.fog = new THREE.FogExp2(0x23344c, .011);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 280);
-  scene.add(new THREE.HemisphereLight(0xe9edff, 0x85989e, 1.18));
-  const key = new THREE.DirectionalLight(0xffeee1, 2.4);
+  scene.add(new THREE.HemisphereLight(0xc4d5f8, 0x637387, 1.08));
+  const key = new THREE.DirectionalLight(0xdde7ff, 1.45);
   key.position.set(-14, 29, 17);
   scene.add(key);
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -246,9 +246,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const traveler = createTraveler(refresh);
   const pawn = traveler.body;
   pawn.traverse(part => { if (part.isMesh) part.castShadow = true; });
-  const flight = createFlight(renderer);
+  const flight = createFlight();
   const controller = createController(pawn);
-  scene.background = flight.skyMap.texture;
   scene.add(pawn);
   scene.add(flight.wake);
   traveler.pose.add(flight.aura);
@@ -277,6 +276,14 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     interests: 'album/photography.jpg', contact: 'album/uclagrad.jpg', 'return-2d': 'scene/title-1100.avif',
   };
   const loader = new THREE.TextureLoader();
+  // The directional panorama incorporates the portfolio's Projects night-sky photograph.
+  const nightSky = loader.load(new URL('./img/milky-way-sky.webp', import.meta.url).href, texture => {
+    if (disposed) return;
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    scene.background = texture;
+    refresh();
+  });
   const doorGrain = loader.load(new URL('./img/door-grain.webp', import.meta.url).href, refresh);
   doorGrain.colorSpace = THREE.SRGBColorSpace;
   doorGrain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1191,7 +1198,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     caption.textContent = '';
     veil.style.opacity = 0;
     key.shadow.dispose();
-    flight.skyMap.dispose();
+    nightSky.dispose();
     groundTexture.dispose();
     doorGrain.dispose();
     portals.forEach(({ panel }) => panel.material.uniforms.thumbnail.value.dispose());

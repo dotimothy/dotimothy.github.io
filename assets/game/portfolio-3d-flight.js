@@ -1,61 +1,6 @@
 import * as THREE from '../vendor/three/three.module.js';
-import { spectrum } from './portfolio-3d-palette.js';
 
-// Direction-space sky stays continuous through camera orbits and long flights.
-export function createFlight(renderer) {
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false,
-    uniforms: { bowColors: { value: spectrum.map(hex => new THREE.Color(hex)) } },
-    vertexShader: `
-      varying vec3 bearing;
-      void main() {
-        bearing = position;
-        vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.);
-        gl_Position = clip.xyww;
-      }`,
-    fragmentShader: `
-      varying vec3 bearing;
-      uniform vec3 bowColors[7];
-      float hash(vec2 p) { return fract(sin(mod(dot(p, vec2(127.1,311.7)), 6.28318))*43758.5453); }
-      float noise(vec2 p) {
-        vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-        return mix(mix(hash(i), hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)), hash(i+1.),f.x),f.y);
-      }
-      float clouds(vec2 p) {
-        return .55*noise(p)+.26*noise(p*2.13)+.13*noise(p*4.26)+.06*noise(p*9.);
-      }
-      void main() {
-        vec3 d = normalize(bearing);
-        vec3 horizon = mix(vec3(.88,.73,.45), vec3(.40,.71,.83), smoothstep(-.8,.8,d.x));
-        vec3 color = mix(horizon, vec3(.16,.19,.48), smoothstep(-.07,.55,d.y));
-        // A soft arc belongs to one bearing in the sky, across cube-face seams.
-        float radius = acos(clamp(dot(d, normalize(vec3(.02,-.31,-1.))), -1., 1.));
-        float across = (.63 - radius) / .083;
-        float band = clamp(across, 0., 1.) * 6.;
-        int stop = min(int(band), 5);
-        vec3 bow = mix(bowColors[stop], bowColors[stop+1], band-float(stop));
-        float edge = smoothstep(-.16,.09,across) * (1.-smoothstep(.91,1.16,across));
-        color = mix(color, bow, .76 * edge * smoothstep(-.04,.08,d.y));
-        vec2 p = d.xz / max(.08, d.y+.14);
-        float n = clouds(p*1.65);
-        float mask = smoothstep(.50,.55,n)*smoothstep(-.07,.10,d.y);
-        vec3 cloud = mix(vec3(.48,.59,.72),vec3(1.,.96,.86),smoothstep(.50,.59,n+.04*d.y));
-        color = mix(color,cloud,mask*.78);
-        float sun = distance(d,normalize(vec3(-.62,.34,-1.)));
-        color += vec3(.45,.29,.11)*exp(-sun*9.) + vec3(.9,.8,.55)*(1.-smoothstep(.046,.049,sun));
-        gl_FragColor = vec4(color,1.);
-        #include <colorspace_fragment>
-      }`,
-  }));
-  sky.frustumCulled = false;
-  // Bake the static sky once so the cloud shader costs nothing per flight frame.
-  const backdrop = new THREE.Scene();
-  backdrop.add(sky);
-  const skyMap = new THREE.WebGLCubeRenderTarget(512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  new THREE.CubeCamera(.1, 2, skyMap).update(renderer, backdrop);
-  sky.geometry.dispose();
-  sky.material.dispose();
-
+export function createFlight() {
   // The far surface outlines the figure while the opaque traveler occludes its center.
   const aura = new THREE.Mesh(new THREE.SphereGeometry(1, 112, 32), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.BackSide,
@@ -145,5 +90,5 @@ export function createFlight(renderer) {
     aura.material.uniforms.power.value = power;
     aura.material.uniforms.time.value = time;
   }
-  return { skyMap, aura, wake, updateAura, updateWake };
+  return { aura, wake, updateAura, updateWake };
 }
