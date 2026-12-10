@@ -29,19 +29,22 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
     const fold = Math.cos(7 * u + .8 * Math.sin(v));
     const pinstripe = Math.pow(.5 + .5 * Math.cos(24 * u), 9);
     const thread = Math.sin(64 * u + 48 * v);
-    return 212 + 9 * fold + 25 * pinstripe + 8 * thread;
+    if (ranger) return 212 + 9 * fold + 25 * pinstripe + 8 * thread;
+    const herringbone = Math.cos(50 * u + 18 * Math.acos(Math.cos(6 * v)));
+    return 200 + 17 * fold + 25 * pinstripe + 8 * thread + 7 * herringbone;
   });
   const cloth = { map: twill, bumpMap: twill, bumpScale: .0025, roughness: .84 };
   function outfitMaterial({ roughness = 1, ...surface }) {
     return gradientMap ? new THREE.MeshToonMaterial({ ...surface, gradientMap })
       : new THREE.MeshStandardMaterial({ ...surface, roughness });
   }
-  const suit = outfitMaterial({ ...cloth, color: ranger ? 0x99a776 : 0x364973 });
-  const trousers = outfitMaterial({ ...cloth, color: ranger ? 0x50583e : 0x29354e });
+  const suit = outfitMaterial({ ...cloth, color: ranger ? 0x99a776 : 0x435b84 });
+  const trousers = outfitMaterial({ ...cloth, color: ranger ? 0x50583e : 0x35435a });
   const gold = outfitMaterial({ color: 0xf4c661, bumpMap: twill, bumpScale: .001, roughness: .46 });
   const shirt = outfitMaterial({ color: 0xf4eee0 });
   const leather = outfitMaterial({ color: 0x211d1a, roughness: .40 });
-  const skin = outfitMaterial({ color: 0xc38c73 });
+  const skinColor = ranger ? 0xc38c73 : 0xcc9c85;
+  const skin = outfitMaterial({ color: skinColor });
 
   function ellipsoid(parent, material, x, y, z, w, h, d) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), material);
@@ -65,13 +68,14 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
     parent.add(pivot);
     return pivot;
   }
-  const jacket = [[.87,.195],[.89,.202],[1.12,.184],[1.30,.195],
-    [1.51,.214],[1.585,.208],[1.615,.183],[1.65,.075]];
+  const jacket = ranger ? [[.87,.195],[.89,.202],[1.12,.184],[1.30,.195],
+    [1.51,.214],[1.585,.208],[1.615,.183],[1.65,.075]] :
+    [[.87,.201],[.91,.211],[1.12,.177],[1.30,.199],[1.51,.229],[1.585,.225],[1.615,.191],[1.65,.075]];
   const jacketDepth = .72;
 
   // Follow the jacket cross-section up to the collar, including at the
   // shoulder break. Each row spans its left and right edges.
-  function panel(material, rows, clearance) {
+  function panel(material, rows, clearance, back = false) {
     const positions = [], indices = [], uvs = [];
     const columns = 8;
     for (const [y, left, right] of rows) {
@@ -82,7 +86,7 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
         const x = THREE.MathUtils.lerp(left, right, col / columns);
         const z = jacketDepth * Math.sqrt(Math.max(0, radius * radius - x * x));
         const n = positions.length / 3;
-        positions.push(x, y, z + clearance);
+        positions.push(x, y, (back ? -1 : 1) * (z + clearance));
         uvs.push(x, y);
         if (col && n > columns) {
           indices.push(n - columns - 2, n - columns - 1, n, n - columns - 2, n, n - 1);
@@ -142,16 +146,26 @@ export function createTraveler(THREE, refresh, portrait, ranger = false, gradien
       [1.615,-.083,.083],[1.648,-.057,.057]], .001);
     panel(gold, [[1.351,0,0],[1.391,-.021,.021],[1.51,-.015,.015],
       [1.578,-.010,.010],[1.585,-.014,.014],[1.615,-.020,.020]], .003);
-    const lapel = outfitMaterial({ ...cloth, color: 0x435679, side: THREE.DoubleSide });
+    const lapel = outfitMaterial({ ...cloth, color: 0x566e91, side: THREE.DoubleSide });
     for (const side of [-1, 1]) {
       const rows = [[1.274,0,0],[1.51,.052,.125],[1.519,.055,.129],
         [1.536,.059,.102],[1.585,.074,.145],[1.615,.082,.121],[1.643,.071,.075]];
-      panel(lapel, rows.map(([y, inner, outer]) => side < 0 ? [y,-outer,-inner] : [y,inner,outer]), .002);
+      // Welt pockets and a sloped rear shoulder seam follow the jacket when the avatar turns.
+      const pocket = [[1.045,.066,.153],[1.066,.065,.157]];
+      const shoulder = [[1.528,.112,.136],[1.562,.067,.104],[1.595,.041,.067]];
+      const sideRows = profile => profile.map(([y, inner, outer]) =>
+        side < 0 ? [y,-outer,-inner] : [y,inner,outer]);
+      panel(lapel, sideRows(pocket), .004);
+      panel(lapel, sideRows(shoulder), .002, true);
+      panel(lapel, sideRows(rows), .002);
     }
+    panel(lapel, [[.875,-.022,.008],[1.034,-.006,.006],[1.12,-.004,.004],
+      [1.30,-.004,.004],[1.51,-.004,.004],[1.585,-.004,.004],[1.63,-.005,.005]], .002, true);
+    panel(shirt, [[1.391,.074,.139],[1.403,.084,.124],[1.414,.115,.117]], .005);
   }
   for (const y of [1.21, 1.09]) ellipsoid(body, leather, .014, y, .140, .013, .013, .009);
 
-  const head = createHead(THREE, refresh, portrait);
+  const head = createHead(THREE, refresh, portrait, skinColor);
   const traveler = new THREE.Group();
   const pose = new THREE.Group();
   let flightPhase = 0;

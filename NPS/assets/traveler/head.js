@@ -65,7 +65,7 @@ function headGeometry(THREE) {
 
 // Bake a continuous head atlas. The portrait supplies the face; the unseen
 // temples, hair and nape are approximated, with the UV seam behind the head.
-function portraitAtlas(THREE, image) {
+function portraitAtlas(THREE, image, complexion) {
   const source = document.createElement('canvas');
   source.width = 616;
   source.height = Math.round(image.naturalHeight * source.width / image.naturalWidth);
@@ -90,9 +90,12 @@ function portraitAtlas(THREE, image) {
       const hair = 1 - THREE.MathUtils.smoothstep(y, hairline - 3, hairline + 3);
       const grain = 4 * Math.sin(61 * angle + y * .045) + 2 * Math.cos(29 * angle - y * .055);
       const dest = 4 * (j * atlas.width + i);
+      // Lift warm midtones in the photographed face while keeping the original hair and eyes.
+      const skinWeight = THREE.MathUtils.smoothstep(photo[k], 52, 136)
+        * THREE.MathUtils.smoothstep(photo[k] - photo[k+2], 8, 47);
       for (let c = 0; c < 3; c++) {
-        const base = THREE.MathUtils.lerp(skinTone[c], hairTone[c] + grain, hair);
-        output.data[dest+c] = THREE.MathUtils.lerp(base, photo[k+c], blend);
+        const base = THREE.MathUtils.lerp(complexion[c], hairTone[c] + grain, hair);
+        output.data[dest+c] = THREE.MathUtils.lerp(base, photo[k+c] + skinWeight * (complexion[c] - skinTone[c]), blend);
       }
       output.data[dest+3] = 255;
     }
@@ -107,11 +110,12 @@ function portraitAtlas(THREE, image) {
 const skinTone = [195, 140, 115];
 const hairTone = [36, 30, 30];
 
-export function createHead(THREE, refresh, portrait) {
-  const material = new THREE.MeshStandardMaterial({color: 0xc38c73, roughness: .87});
+export function createHead(THREE, refresh, portrait, skinColor = 0xc38c73) {
+  const complexion = [skinColor >> 16, (skinColor >> 8) & 255, skinColor & 255];
+  const material = new THREE.MeshStandardMaterial({color: skinColor, roughness: .87});
   const mesh = new THREE.Mesh(headGeometry(THREE), material);
   mesh.position.set(0, 1.816, .009);
-  const earMaterial = new THREE.MeshStandardMaterial({ color: 0xc38c73, roughness: .85 });
+  const earMaterial = new THREE.MeshStandardMaterial({ color: skinColor, roughness: .85 });
   const earShape = new THREE.SphereGeometry(1, 16, 12);
   for (const side of [-1, 1]) {
     const ear = new THREE.Mesh(earShape, earMaterial);
@@ -122,7 +126,7 @@ export function createHead(THREE, refresh, portrait) {
   }
   const image = new Image();
   image.onload = () => {
-    material.map = portraitAtlas(THREE, image);
+    material.map = portraitAtlas(THREE, image, complexion);
     material.color.set(0xffffff);
     material.needsUpdate = true;
     refresh();

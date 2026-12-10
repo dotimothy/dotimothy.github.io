@@ -20,10 +20,14 @@ export function addHighlands(scene) {
   const trunk = new THREE.CylinderGeometry(0.7, 1, 1, 8);
   const foliage = new THREE.IcosahedronGeometry(1, 1);
   const drum = new THREE.CylinderGeometry(1, 1, 1, 24);
-  const roof = new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-  const needle = new THREE.ConeGeometry(1, 1, 12);
+  // Slide two quarter-spheres apart along the shutter rails, leaving an open slot.
+  const shutter = new THREE.SphereGeometry(1, 18, 12, -Math.PI / 2, Math.PI, 0, Math.PI / 2);
+  const domeRib = new THREE.SphereGeometry(1, 2, 12, -.014, .028, 0, Math.PI / 2);
+  const shutterLip = new THREE.RingGeometry(.95, 1, 28, 1, 0, Math.PI).rotateY(Math.PI / 2);
+  const mullion = new THREE.BoxGeometry(1, 1, 1);
   const transform = new THREE.Object3D();
-  function piece(shape, x, y, z, sx, sy, sz, tint) {
+  function piece(shape, x, y, z, sx, sy, sz, tint, yaw = 0, tilt = 0) {
+    transform.rotation.set(tilt, yaw, 0, 'YXZ');
     transform.position.set(x, y, z);
     transform.scale.set(sx, sy, sz);
     transform.updateMatrix();
@@ -39,8 +43,35 @@ export function addHighlands(scene) {
     piece(drum, x, y + 2.6 * s, z, 2.8 * s, 5.2 * s, 2.8 * s, 0xf8e5c2);
     piece(drum, x, y + 3.9 * s, z, 2.85 * s, 0.95 * s, 2.85 * s, 0x284c68);
     piece(drum, x, y + 5.2 * s, z, 3.45 * s, 0.42 * s, 3.45 * s, 0xf3c863);
-    piece(roof, x, y + 5.42 * s, z, 3.14 * s, 2 * s, 3.14 * s, accent);
-    piece(needle, x, y + 8.35 * s, z, 0.18 * s, 2.35 * s, 0.18 * s, 0xf8dea1);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      piece(mullion, x + Math.sin(angle) * 2.83 * s, y + 3.9 * s, z + Math.cos(angle) * 2.83 * s,
+        .12 * s, s, .16 * s, 0xc0c6bf, angle);
+    }
+    const yaw = Math.atan2(-x, 12 - z) + (x < 0 ? .78 : -.78);
+    const deck = y + 5.42 * s;
+    for (const side of [-1, 1]) {
+      const offset = side * .56 * s;
+      const px = x + Math.cos(yaw) * offset, pz = z - Math.sin(yaw) * offset;
+      const rotation = side < 0 ? yaw : yaw + Math.PI;
+      piece(shutter, px, deck, pz, 2.88 * s, 2.65 * s, 2.88 * s, accent, rotation);
+      piece(shutterLip, px, deck, pz, s, 2.65 * s, 2.88 * s, 0xd3dcd9, rotation);
+      for (const seam of [-.82, 0, .82]) {
+        piece(domeRib, px, deck, pz, 2.90 * s, 2.67 * s, 2.90 * s, 0x91a3af, rotation + seam);
+      }
+    }
+    piece(drum, x, deck + .36 * s, z, .59 * s, .72 * s, .59 * s, 0x33495c);
+    const tilt = x < 0 ? .88 : .72;
+    function barrel(distance, length, radius, color) {
+      const reach = distance * Math.sin(tilt) * s;
+      piece(drum, x + Math.sin(yaw) * reach, deck + (.77 + distance * Math.cos(tilt)) * s,
+        z + Math.cos(yaw) * reach, radius * s, length * s, radius * s, color, yaw, tilt);
+    }
+    barrel(1.65, 4.1, .45, 0xcdd8dc);
+    barrel(.55, .40, .51, 0x263c52);
+    barrel(2.65, .20, .49, 0x526d83);
+    barrel(3.68, .48, .54, 0x253a50);
+    barrel(3.93, .03, .43, 0x4689a2);
   }
   function mesa(x, z, r, height) {
     const count = 48;
@@ -173,8 +204,10 @@ export function addHighlands(scene) {
   };
   scene.add(new THREE.Mesh(terrain, sandstone));
   const props = new THREE.MeshLambertMaterial({ flatShading: true });
+  const domeMetal = props.clone();
+  domeMetal.side = THREE.DoubleSide;
   for (const [geometry, entries] of batches) {
-    const mesh = new THREE.InstancedMesh(geometry, props, entries.length);
+    const mesh = new THREE.InstancedMesh(geometry, geometry === shutter ? domeMetal : props, entries.length);
     entries.forEach(([matrix, color], i) => {
       mesh.setMatrixAt(i, matrix);
       mesh.setColorAt(i, shade.set(color));
