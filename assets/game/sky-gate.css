@@ -68,7 +68,17 @@ html:has(.sky-gate[open])::view-transition-new(root) { animation: none; }
 .sky-gate[data-stage="landing"] { background: url("img/sky-gate-doors.webp") center/auto 34% no-repeat, #72809b url("img/sky-gate-clouds.webp") center/cover; }
 .sky-gate[data-stage="inside"] { background: #dee0e9; }
 
-.sky-gate[open] .gate-skip { animation: gate-controls .4s .35s both; }
+.sky-gate[open][data-stage="approach"] {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.sky-gate[open] .gate-skip {
+  position: static;
+  grid-row: 2;
+  justify-self: end;
+  margin: .375rem max(1rem, env(safe-area-inset-right)) max(.375rem, env(safe-area-inset-bottom)) 1rem;
+  animation: gate-controls .4s .35s both;
+}
 .sky-gate .gate-enter {
   left: 0;
   right: 0;
