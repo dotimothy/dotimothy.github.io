@@ -7,6 +7,7 @@ import { addSanctuary, compassRose, makeRelic } from './portfolio-3d-sanctuary.j
 import { createPassage, dressAirgate, placeAirgate } from './portfolio-3d-airgate.js';
 import { createController, readStick, constrainToPlaza, floor, plazaCenterZ, plazaRadius } from './portfolio-3d-controller.js';
 import { addHighlands } from './portfolio-3d-highlands.js';
+import { createReflections } from './portfolio-3d-reflections.js';
 import { createFlight } from './portfolio-3d-flight.js';
 import { createTraveler } from './portfolio-3d-traveler.js';
 import { spectrum, spectrumAt } from './portfolio-3d-palette.js';
@@ -369,6 +370,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const graphics = document.querySelector('#world-graphics');
   const quality = document.querySelector('#world-quality');
   const shadows = document.querySelector('#world-shadows');
+  const reflectionToggle = document.querySelector('#world-reflections');
+  let reflections;
   const fps = document.querySelector('#world-fps');
   const presets = {
     low: { density: .75, pixels: 1200000 },
@@ -378,14 +381,19 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   try {
     const saved = JSON.parse(localStorage.getItem('portfolio-3d-graphics'));
     if (saved && Object.hasOwn(presets, saved.quality)) quality.value = saved.quality;
+    if (typeof saved?.reflections === 'boolean') reflectionToggle.checked = saved.reflections;
     if (typeof saved?.shadows === 'boolean') shadows.checked = saved.shadows;
   } catch { /* Graphics settings also work without storage. */ }
   renderer.shadowMap.enabled = shadows.checked;
   graphics.addEventListener('change', () => {
     renderer.shadowMap.enabled = shadows.checked;
     renderer.shadowMap.needsUpdate = true;
+    if (!reflectionToggle.checked) {
+      reflections?.dispose();
+      reflections = undefined;
+    }
     try {
-      localStorage.setItem('portfolio-3d-graphics', JSON.stringify({quality: quality.value, shadows: shadows.checked}));
+      localStorage.setItem('portfolio-3d-graphics', JSON.stringify({quality: quality.value, shadows: shadows.checked, reflections: reflectionToggle.checked}));
     } catch { /* Keep the current session's selection. */ }
     resize();
   }, { signal });
@@ -993,7 +1001,12 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       link.style.left = ((projected.x + 1) * 50).toFixed(2) + '%';
       link.style.top = ((1 - projected.y) * 50).toFixed(2) + '%';
     });
-    renderer.render(scene, camera);
+    if (reflectionToggle.checked && !mapOpen && !exhibitOpen) {
+      reflections ??= createReflections(camera);
+      reflections.render(renderer, scene);
+    } else {
+      renderer.render(scene, camera);
+    }
     measuredFrames++;
     if (onFirstFrame) {
       onFirstFrame();
@@ -1199,6 +1212,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     caption.textContent = '';
     veil.style.opacity = 0;
     key.shadow.dispose();
+    reflections?.dispose();
     nightSky.dispose();
     groundTexture.dispose();
     doorGrain.dispose();
