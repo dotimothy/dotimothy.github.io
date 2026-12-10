@@ -58,6 +58,8 @@ export function createController(pawn) {
       const tilt = fast && forward > 0 && !climb ? -pitch : 0;
       airTarget.set(direction.x * Math.cos(tilt), climb || forward * Math.sin(tilt), direction.y * Math.cos(tilt));
       airTarget.clampLength(0, 1).multiplyScalar(fast ? 34 : 8.5);
+      // Scale only the vertical component so steering still feels the same during a dive.
+      if (climb < 0) airTarget.y *= fast ? 1.25 : 2;
       const accelerating = airTarget.lengthSq() > .001;
       // Integrate the exponential response over the frame so stopping distance
       // and turn radius are consistent across the different graphics presets.
