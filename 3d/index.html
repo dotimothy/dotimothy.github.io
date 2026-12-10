@@ -13,6 +13,7 @@
     }
   </script>
   <link rel="stylesheet" href="../assets/css/page-transitions.css">
+  <link rel="stylesheet" href="../contact/assets/css/font-awesome.min.css">
   <link rel="stylesheet" href="../assets/game/portfolio-3d.css">
 </head>
 <body class="portfolio-world">
@@ -20,49 +21,52 @@
     <div id="world-stage" aria-label="Interactive 3D portfolio">
       <span id="world-fps" aria-live="off" hidden>— FPS</span>
       <div id="portal-passage" aria-hidden="true"></div>
-      <button id="world-interact" type="button" hidden>Enter Portal</button>
+      <button id="world-interact" type="button" hidden><i class="fa fa-sign-in" aria-hidden="true"></i>Enter Portal</button>
       <div id="portal-caption" role="status"></div>
     </div>
     <details id="world-menu">
-      <summary aria-label="World Menu" title="World Menu (P)"><span class="menu-icon" aria-hidden="true"></span>Menu</summary>
+      <summary aria-label="World Menu" title="World Menu (P)"><i class="fa fa-bars" aria-hidden="true"></i>Menu</summary>
       <div class="menu-panel">
-        <select id="flight-destination" aria-label="Fly to a Destination" hidden>
-          <option value="">Fly to a Destination…</option>
-        </select>
+        <div class="flight-picker">
+          <i class="fa fa-location-arrow" aria-hidden="true"></i>
+          <select id="flight-destination" aria-label="Fly to a Destination" hidden>
+            <option value="">Fly to a Destination…</option>
+          </select>
+        </div>
         <div id="world-walk" hidden>
           <span id="pad-hint" hidden></span>
           <span class="walk-hint">WASD to Walk · Tap Space to Jump · Hold Space to Fly</span>
           <span class="touch-hint">Drag to Pan</span>
           <div class="walk-pad" aria-label="Move Timothy" role="group">
-            <button data-dir="left" aria-label="Walk left">←</button>
-            <button data-dir="up" aria-label="Walk forward">↑</button>
-            <button data-dir="down" aria-label="Walk backward">↓</button>
-            <button data-dir="right" aria-label="Walk right">→</button>
+            <button data-dir="left" aria-label="Walk left"><i class="fa fa-arrow-left" aria-hidden="true"></i></button>
+            <button data-dir="up" aria-label="Walk forward"><i class="fa fa-arrow-up" aria-hidden="true"></i></button>
+            <button data-dir="down" aria-label="Walk backward"><i class="fa fa-arrow-down" aria-hidden="true"></i></button>
+            <button data-dir="right" aria-label="Walk right"><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
           </div>
           <div class="action-grid">
-            <button id="world-overview" type="button" aria-pressed="false">Map</button>
-            <button id="world-flight" type="button" title="Fly Above the Plaza">Fly</button>
-            <button id="world-speed" type="button" aria-pressed="false">Sprint</button>
-            <button id="world-lock" type="button" aria-pressed="false">Lock On</button>
-            <button id="world-jump" data-vertical="rise" type="button">Jump</button>
-            <button id="world-recenter" type="button">Recenter</button>
-            <button id="flight-descend" data-vertical="lower" type="button" hidden>Descend</button>
-            <button id="world-target" type="button" hidden>Next Target</button>
-            <button id="world-travel" type="button" hidden>Enter Target</button>
+            <button id="world-overview" type="button" aria-pressed="false"><i class="fa fa-map-o" aria-hidden="true"></i>Map</button>
+            <button id="world-flight" type="button" title="Fly Above the Plaza"><i class="fa fa-paper-plane" aria-hidden="true"></i>Fly</button>
+            <button id="world-speed" type="button" aria-pressed="false"><i class="fa fa-forward" aria-hidden="true"></i>Sprint</button>
+            <button id="world-lock" type="button" aria-pressed="false"><i class="fa fa-crosshairs" aria-hidden="true"></i>Lock On</button>
+            <button id="world-jump" data-vertical="rise" type="button"><i class="fa fa-level-up" aria-hidden="true"></i>Jump</button>
+            <button id="world-recenter" type="button"><i class="fa fa-compass" aria-hidden="true"></i>Recenter</button>
+            <button id="flight-descend" data-vertical="lower" type="button" hidden><i class="fa fa-arrow-down" aria-hidden="true"></i>Descend</button>
+            <button id="world-target" type="button" hidden><i class="fa fa-step-forward" aria-hidden="true"></i>Next Target</button>
+            <button id="world-travel" type="button" hidden><i class="fa fa-sign-in" aria-hidden="true"></i>Enter Target</button>
           </div>
         </div>
         <div id="world-zoom" role="group" aria-label="Map zoom" hidden>
-          <button type="button" aria-label="Zoom out">−</button>
-          <button type="button" aria-label="Zoom in">+</button>
-          <button type="button" aria-label="Reset map zoom and pan" title="Reset Zoom and Pan">100%</button>
-          <button type="button">Center Map</button>
+          <button type="button" aria-label="Zoom out"><i class="fa fa-search-minus" aria-hidden="true"></i>Zoom Out</button>
+          <button type="button" aria-label="Zoom in"><i class="fa fa-search-plus" aria-hidden="true"></i>Zoom In</button>
+          <button type="button" aria-label="Reset map zoom and pan" title="Reset Zoom and Pan"><i class="fa fa-undo" aria-hidden="true"></i>100%</button>
+          <button type="button"><i class="fa fa-bullseye" aria-hidden="true"></i>Center Map</button>
         </div>
         <details id="world-graphics" hidden>
-          <summary>Graphics</summary>
-          <label>Quality <select id="world-quality">
+          <summary><i class="fa fa-sliders" aria-hidden="true"></i>Graphics</summary>
+          <label><i class="fa fa-signal" aria-hidden="true"></i>Quality <select id="world-quality">
             <option value="low">Performance</option><option value="balanced">Balanced</option><option value="high" selected>High</option>
           </select></label>
-          <label><input id="world-shadows" type="checkbox" checked> Dynamic shadows</label>
+          <label><input id="world-shadows" type="checkbox" checked><i class="fa fa-adjust" aria-hidden="true"></i>Dynamic Shadows</label>
         </details>
         <article id="world-exhibit" class="world-alternative" hidden>
           <h2 tabindex="-1"></h2>
@@ -72,30 +76,30 @@
         </article>
         <p id="reading-keys" hidden>← / → Browse · Enter to Open Link · Esc to Resume Exploring</p>
         <nav class="menu-actions" aria-label="World actions">
-          <button type="button" id="world-help" aria-haspopup="dialog">Controls <kbd>?</kbd></button>
-          <a href="#board" id="world-map" hidden>Resume Exploring</a>
-          <a href="../" id="world-exit">Return to 2D</a>
+          <button type="button" id="world-help" aria-haspopup="dialog"><i class="fa fa-keyboard-o" aria-hidden="true"></i>Controls <kbd>?</kbd></button>
+          <a href="#board" id="world-map" hidden><i class="fa fa-play" aria-hidden="true"></i>Resume Exploring</a>
+          <a href="../" id="world-exit"><i class="fa fa-sign-out" aria-hidden="true"></i>Return to 2D</a>
         </nav>
       </div>
     </details>
     <dialog id="world-guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Keyboard Controls</h2>
       <dl>
-        <dt>Move or Strafe</dt><dd>W A S D or arrow keys</dd>
-        <dt>Look Around</dt><dd>I J K L · C to recenter</dd>
-        <dt>Take Off or Land</dt><dd>Hold Space or gamepad A to take off. Press F or gamepad X to land.</dd>
-        <dt>Jump or Fly Up</dt><dd>Tap Space to jump. Hold Space or gamepad A to ascend.</dd>
-        <dt>Sneak or Fly Down</dt><dd>Hold Shift or click the left stick to descend. Double-tap Space or A while steering to descend, or while hovering to land.</dd>
-        <dt>Hover</dt><dd>Release movement keys</dd>
-        <dt>Lock On / Cycle Destination</dt><dd>Q to lock or release · R to cycle · RB / LB on gamepad</dd>
-        <dt>Sprint or Boost</dt><dd>Hold B or the left trigger while steering. Release the direction to brake into a hover.</dd>
-        <dt>Enter Nearby Portal</dt><dd>E</dd>
-        <dt>Travel to a Destination</dt><dd>1 About · 2 Experience · 3 Projects · 4 Interests</dd>
-        <dt>World Map</dt><dd>M · Arrows to pan · + / − to zoom · 0 to reset</dd>
-        <dt>Read an Exhibit</dt><dd>← / → to browse · Enter to open its link · Esc to return</dd>
-        <dt>Page Controls</dt><dd>P to open the menu · Tab / Shift + Tab · Enter to activate</dd>
+        <dt><i class="fa fa-arrows" aria-hidden="true"></i>Move or Strafe</dt><dd>W A S D or arrow keys</dd>
+        <dt><i class="fa fa-eye" aria-hidden="true"></i>Look Around</dt><dd>I J K L · C to recenter</dd>
+        <dt><i class="fa fa-paper-plane" aria-hidden="true"></i>Take Off or Land</dt><dd>Hold Space or gamepad A to take off. Press F or gamepad X to land.</dd>
+        <dt><i class="fa fa-arrow-up" aria-hidden="true"></i>Jump or Fly Up</dt><dd>Tap Space to jump. Hold Space or gamepad A to ascend.</dd>
+        <dt><i class="fa fa-arrow-down" aria-hidden="true"></i>Sneak or Fly Down</dt><dd>Hold Shift or click the left stick to descend. Double-tap Space or A while steering to descend, or while hovering to land.</dd>
+        <dt><i class="fa fa-pause" aria-hidden="true"></i>Hover</dt><dd>Release movement keys</dd>
+        <dt><i class="fa fa-crosshairs" aria-hidden="true"></i>Lock On / Cycle Destination</dt><dd>Q to lock or release · R to cycle · RB / LB on gamepad</dd>
+        <dt><i class="fa fa-bolt" aria-hidden="true"></i>Sprint or Boost</dt><dd>Hold B or the left trigger while steering. Release the direction to brake into a hover.</dd>
+        <dt><i class="fa fa-sign-in" aria-hidden="true"></i>Enter Nearby Portal</dt><dd>E</dd>
+        <dt><i class="fa fa-location-arrow" aria-hidden="true"></i>Travel to a Destination</dt><dd>1 About · 2 Experience · 3 Projects · 4 Interests</dd>
+        <dt><i class="fa fa-map-o" aria-hidden="true"></i>World Map</dt><dd>M · Arrows to pan · + / − to zoom · 0 to reset</dd>
+        <dt><i class="fa fa-book" aria-hidden="true"></i>Read an Exhibit</dt><dd>← / → to browse · Enter to open its link · Esc to return</dd>
+        <dt><i class="fa fa-keyboard-o" aria-hidden="true"></i>Page Controls</dt><dd>P to open the menu · Tab / Shift + Tab · Enter to activate</dd>
       </dl>
-      <form method="dialog"><button autofocus>Resume</button><button id="world-look" type="button" hidden>Mouse Look</button></form>
+      <form method="dialog"><button autofocus><i class="fa fa-play" aria-hidden="true"></i>Resume</button><button id="world-look" type="button" hidden><i class="fa fa-mouse-pointer" aria-hidden="true"></i>Mouse Look</button></form>
     </dialog>
     <p id="world-status" role="status"><span>Entering the Plaza</span></p>
     <nav id="world-destinations" class="world-alternative" aria-label="Board destinations">

@@ -1,3 +1,4 @@
+import { labelControl } from './portfolio-3d-controls.js';
 import { exhibits } from './portfolio-3d-content.js';
 
 const stage = document.querySelector('#world-stage');
@@ -55,16 +56,16 @@ function show(focus = false) {
   if (currentCard) {
     heading.textContent = currentCard.section + ' · ' + currentCard.title;
     description.textContent = currentCard.description;
-    controls.replaceChildren(...currentCard.actions.filter(Boolean).map(action => {
+    controls.replaceChildren(...currentCard.actions.map((action, index) => {
+      if (!action) return null;
       const link = document.createElement('a');
       link.href = action.href;
-      link.textContent = action.label;
+      labelControl(link, action.label, ['chevron-left', 'external-link', 'chevron-right'][index]);
       return link;
-    }));
+    }).filter(Boolean));
     readingKeys.textContent = [currentCard.actions[0] || currentCard.actions[2] ? '← / → Browse' : '',
       currentCard.actions[1] ? 'Enter to Open Link' : '', 'Esc to Resume Exploring'].filter(Boolean).join(' · ');
     map.href = scene?.explorationHash() || '#board';
-    map.textContent = 'Resume Exploring';
   }
   scene?.showExhibit(currentCard, location.hash === '#flight');
   if (scene) {

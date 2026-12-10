@@ -1,3 +1,4 @@
+import { labelControl } from './portfolio-3d-controls.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { createPlaque } from './portfolio-3d-plaque.js';
 
@@ -413,7 +414,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     camera.updateProjectionMatrix();
     zoomOut.disabled = mapZoom === .6;
     zoomIn.disabled = mapZoom === 2;
-    zoomReset.textContent = Math.round(mapZoom * 100) + '%';
+    labelControl(zoomReset, Math.round(mapZoom * 100) + '%', 'undo');
     refresh();
   }
   zoomOut.addEventListener('click', () => setZoom(mapZoom / 1.2), { signal });
@@ -495,7 +496,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === canvas;
     lookButton.setAttribute('aria-pressed', String(locked));
-    lookButton.textContent = locked ? 'Esc to Release' : 'Mouse Look';
+    labelControl(lookButton, locked ? 'Esc to Release' : 'Mouse Look', locked ? 'unlock-alt' : 'mouse-pointer');
     if (locked) canvas.focus({ preventScroll: true });
     else clearInput();
   }, { signal });
@@ -580,7 +581,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function lock(portal) {
     lockedPortal = portal;
     lockButton.setAttribute('aria-pressed', String(Boolean(portal)));
-    lockButton.textContent = portal ? 'Unlock' : 'Lock On';
+    labelControl(lockButton, portal ? 'Unlock' : 'Lock On', portal ? 'unlock-alt' : 'crosshairs');
     nextButton.hidden = travelButton.hidden = !portal;
   }
   function toggleLock() {
@@ -614,13 +615,13 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function setFlight(active, direction, keepView = false, cameraPitch) {
     controller.reset(keepView ? undefined : direction + Math.PI, cameraPitch ?? (keepView ? undefined : 0));
     flying = active;
-    jumpButton.textContent = active ? 'Ascend' : 'Jump';
+    labelControl(jumpButton, active ? 'Ascend' : 'Jump', active ? 'arrow-up' : 'level-up');
     padHint.textContent = active ? 'L Stick to Fly · Hold A to Rise · Click L Stick to Descend · X to Land · LT + Stick to Boost · RB Lock · LB Cycle · Y to Enter'
       : 'L Stick to Move · R Stick to Look · Tap A to Jump · Hold A to Fly · LT/RT to Sprint · RB Lock · LB Cycle · Y to Enter';
-    speedButton.textContent = active ? 'Boost' : 'Sprint';
+    labelControl(speedButton, active ? 'Boost' : 'Sprint', active ? 'bolt' : 'forward');
     nearest = null;
     nearestButton.disabled = true;
-    flyButton.textContent = active ? 'Land' : 'Fly';
+    labelControl(flyButton, active ? 'Land' : 'Fly', active ? 'level-down' : 'paper-plane');
     flyButton.title = active ? 'Land on the Plaza' : 'Fly Above the Plaza';
     chart.hidden = false;
     descendButton.disabled = !active;
@@ -654,7 +655,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   function updateMapControls() {
     padHint.hidden = padIndex === undefined || mapOpen;
     overview.setAttribute('aria-pressed', String(mapOpen));
-    overview.textContent = mapOpen ? 'Close Map' : 'Map';
+    labelControl(overview, mapOpen ? 'Close Map' : 'Map', mapOpen ? 'times' : 'map-o');
     chart.hidden = exhibitOpen || mapOpen;
     zoomBar.hidden = !mapOpen;
     container.toggleAttribute('data-pan', mapOpen);
@@ -911,7 +912,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     nearestButton.disabled = !nearest || mapOpen || exhibitOpen || Boolean(move);
     nearestButton.hidden = nearestButton.disabled;
     const enterLabel = nearest?.id === 'return-2d' ? 'Return to 2D' : nearest ? 'Enter ' + nearest.link.textContent : 'Enter Portal';
-    if (nearestButton.textContent !== enterLabel) nearestButton.textContent = enterLabel;
+    if (nearestButton.textContent !== enterLabel) labelControl(nearestButton, enterLabel, nearest === exitPortal ? 'sign-out' : 'sign-in');
     lastTime = now;
     if (move) {
       const progress = motion.matches ? 1 : THREE.MathUtils.clamp((now - move.start) / move.passage.duration, 0, 1);

@@ -29,10 +29,15 @@
   font: 600 .9rem system-ui, sans-serif; list-style: none; cursor: pointer;
 }
 #world-menu > summary::-webkit-details-marker { display: none; }
-.menu-icon {
-  width: 14px; height: 8px; border-block: 1px solid currentColor;
-  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+#world-menu .fa, #world-guide .fa, #world-interact .fa {
+  flex: 0 0 1.1em;
+  width: 1.1em;
+  text-align: center;
 }
+#world-guide dt .fa, #world-graphics summary .fa, #world-interact .fa { margin-right: .45em; }
+.flight-picker { position: relative; }
+.flight-picker:has(select[hidden]) { display: none; }
+.flight-picker > .fa { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .menu-panel, #world-guide {
   box-sizing: border-box; border: 1px solid #9c865d; border-radius: 8px;
   color: #f5e9cc; background: #111b30f5; box-shadow: 0 8px 32px #05091288;
@@ -49,7 +54,7 @@
 .menu-panel button:is(:hover, :focus-visible), .menu-panel a:hover, #world-menu > summary:hover { background-color: #30405e; }
 .menu-panel button[aria-pressed="true"] { background: #e1c78c; color: #151a2d; }
 .menu-panel button:disabled { opacity: .45; cursor: default; }
-#flight-destination { width: 100%; }
+#flight-destination { width: 100%; padding-left: 2.25rem; }
 #world-walk, .menu-actions, #world-exhibit nav {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
@@ -60,6 +65,9 @@
 .action-grid, .walk-pad, #world-zoom, .menu-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #world-exhibit nav { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; }
 .action-grid, .menu-actions, #world-exhibit nav { grid-auto-rows:1fr; align-items:stretch; }
+.menu-panel button, .menu-panel a, #world-guide button {
+  display: inline-flex; gap: .45rem; align-items: center; justify-content: center;
+}
 .menu-panel button, .menu-actions a { min-width:0; text-align:center; }
 .menu-actions kbd { display:none; }
 .menu-actions:has(#world-help[hidden]):has(#world-map[hidden]) { grid-template-columns:1fr; }
