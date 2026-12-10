@@ -195,6 +195,30 @@
     animation: none;
   }
 
+  .linktree :is(.linktree-menu, .linktree-social) a {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .linktree :is(.linktree-menu, .linktree-social) a:is(:hover, :focus-visible)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgb(255 213 124 / 0.64), transparent 64%),
+      linear-gradient(110deg, transparent 42%, rgb(255 235 187 / 0.62) 50%, transparent 58%);
+    background-size: 100% 100%, 240% 100%;
+    background-repeat: no-repeat;
+    animation: linktree-chest-glow 680ms ease-out both;
+  }
+
+  .linktree-menu a:is(:hover, :focus-visible)::before {
+    animation: linktree-chest-gem 680ms ease-out;
+  }
+
   .linktree-emoji,
   .linktree-arrow {
     transition: transform 160ms ease-out;
@@ -206,6 +230,30 @@
 
   .linktree-menu a:is(:hover, :focus-visible) .linktree-arrow {
     transform: translate(2px, -2px);
+  }
+}
+
+@keyframes linktree-chest-glow {
+  0% {
+    opacity: 0;
+    background-position: center, 100% 0;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  38% {
+    opacity: 1;
+    box-shadow: inset 0 1px 0 var(--brass-hi), 0 0 22px rgb(230 182 85 / 0.6);
+  }
+  100% {
+    opacity: 0;
+    background-position: center, 0 0;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+@keyframes linktree-chest-gem {
+  38% {
+    transform: translateY(-50%) rotate(45deg) scale(1.28);
+    box-shadow: 0 0 16px 3px var(--brass-hi);
   }
 }
 
