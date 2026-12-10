@@ -1,11 +1,12 @@
 import * as THREE from '../vendor/three/three.module.js';
 
-export const spectrum = [0xf26d91, 0xffa35e, 0xf4d868, 0x6cdeae, 0x53cfea, 0x7798ef, 0xbc86eb];
+export const spectrum = [0xd65b19, 0xffb739, 0xf4d868, 0x6cdeae, 0x53cfea, 0x7798ef, 0x7967cc];
 
-// Sample a closed color wheel so opposite sides of a mesh meet at the same hue.
+// Mirror the spectrum around the plaza to avoid blending indigo directly into orange.
 const stops = spectrum.map(hex => new THREE.Color(hex));
 export function spectrumAt(turn) {
-  const position = THREE.MathUtils.euclideanModulo(turn, 1) * stops.length;
+  const phase = THREE.MathUtils.euclideanModulo(turn, 1);
+  const position = (1 - Math.abs(2 * phase - 1)) * (stops.length - 1);
   const index = Math.floor(position);
-  return stops[index].clone().lerp(stops[(index + 1) % stops.length], position - index);
+  return stops[index].clone().lerp(stops[Math.min(index + 1, stops.length - 1)], position - index);
 }

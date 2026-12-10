@@ -15,7 +15,7 @@ export function addHighlands(scene) {
     shade.set(tint).multiplyScalar(value);
     for (let j = 0; j < 3; j++) colors.push(shade.r, shade.g, shade.b);
   }
-  const strata = [0x544771, 0x7a6ab1, 0x699fcb, 0x4dada8, 0xe3c382, 0xe79588, 0xa08ab1];
+  const strata = [0x495372, 0x7a6ab1, 0x699fcb, 0x4dada8, 0xe3c382, 0xd69f63, 0x8497ae];
   const batches = new Map();
   const trunk = new THREE.CylinderGeometry(0.7, 1, 1, 8);
   const foliage = new THREE.IcosahedronGeometry(1, 1);
@@ -100,7 +100,7 @@ export function addHighlands(scene) {
   }
   // A legible silhouette and a landmark on either side of the main entrance.
   for (const [x, z, r, h, s, color] of [
-    [-38, -56, 19, 10, 1.62, 0xe76e91],
+    [-38, -56, 19, 10, 1.62, 0xd68b25],
     [40, -66, 24, 15, 1.8, 0x8277ce],
   ]) {
     mesa(x, z, r, h);

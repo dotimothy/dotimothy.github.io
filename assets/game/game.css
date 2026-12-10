@@ -499,6 +499,20 @@ a:hover { color: #fff; }
 .card-link { font-weight: 600; }
 
 /* ---------- Contact ---------- */
+#contact {
+  --brass: #46b9b2;
+  --brass-hi: #a8f2e9;
+  --brass-ink: #052e30;
+  --row: rgba(7, 52, 57, .9);
+  --row-hover: #14575c;
+  --glass-edge: rgba(133, 222, 214, .35);
+  --muted: #b6d7d6;
+}
+#contact .screen-head h2 { color: var(--brass-hi); }
+#contact .rule::before { box-shadow: 0 0 10px var(--brass); }
+#contact .btn { background: linear-gradient(#21676b, #124248); }
+#contact .btn--primary { background: linear-gradient(#b8f4e9, #54bfb6); }
+#contact .links a:hover { border-color: var(--brass); box-shadow: 0 0 16px -6px var(--brass); }
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
 .contact-lead { font: 400 clamp(1.6rem, 3vw, 2.2rem)/1.3 var(--font-display); max-width: 18ch; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 0 26px rgba(120, 150, 255, 0.35); }
 .contact-note { margin-top: 14px; color: #d3d9f3; max-width: 44ch; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }

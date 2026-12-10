@@ -26,7 +26,7 @@ export function createFlight(renderer) {
       }
       void main() {
         vec3 d = normalize(bearing);
-        vec3 horizon = mix(vec3(.88,.52,.53), vec3(.40,.71,.83), smoothstep(-.8,.8,d.x));
+        vec3 horizon = mix(vec3(.88,.73,.45), vec3(.40,.71,.83), smoothstep(-.8,.8,d.x));
         vec3 color = mix(horizon, vec3(.16,.19,.48), smoothstep(-.07,.55,d.y));
         // A soft arc belongs to one bearing in the sky, across cube-face seams.
         float radius = acos(clamp(dot(d, normalize(vec3(.02,-.31,-1.))), -1., 1.));
@@ -39,7 +39,7 @@ export function createFlight(renderer) {
         vec2 p = d.xz / max(.08, d.y+.14);
         float n = clouds(p*1.65);
         float mask = smoothstep(.50,.55,n)*smoothstep(-.07,.10,d.y);
-        vec3 cloud = mix(vec3(.54,.53,.75),vec3(1.,.91,.86),smoothstep(.50,.59,n+.04*d.y));
+        vec3 cloud = mix(vec3(.48,.59,.72),vec3(1.,.96,.86),smoothstep(.50,.59,n+.04*d.y));
         color = mix(color,cloud,mask*.78);
         float sun = distance(d,normalize(vec3(-.62,.34,-1.)));
         color += vec3(.45,.29,.11)*exp(-sun*9.) + vec3(.9,.8,.55)*(1.-smoothstep(.046,.049,sun));

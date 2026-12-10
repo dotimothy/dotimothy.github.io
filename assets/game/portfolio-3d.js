@@ -15,7 +15,7 @@ const sections = [
   { id: 'experience', label: 'Experience', color: spectrum[1] },
   { id: 'projects', label: 'Projects', color: spectrum[3] },
   { id: 'interests', label: 'Interests', color: spectrum[5] },
-  { id: 'contact', label: 'Contact', color: spectrum[6] },
+  { id: 'contact', label: 'Contact', color: 0x149d97 },
   { id: 'return-2d', label: 'Return to 2D', color: spectrum[4] },
 ];
 
@@ -101,7 +101,7 @@ function addPlaza(scene) {
   const paving = new THREE.CylinderGeometry(14, 14.4, 0.34, 80);
   const positions = paving.getAttribute('position');
   const colors = [];
-  const pearl = new THREE.Color(0xcdc3d6);
+  const pearl = new THREE.Color(0xc2ccd3);
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i), z = positions.getZ(i);
     const color = spectrumAt(Math.atan2(z, x) / (2 * Math.PI));
@@ -115,7 +115,7 @@ function addPlaza(scene) {
   scene.add(plaza);
 
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0xdfd3f3, transparent: true, opacity: 0.52, side: THREE.DoubleSide,
+    color: 0xd8e4ec, transparent: true, opacity: 0.52, side: THREE.DoubleSide,
   });
   for (const radius of [3.05, 5.2, 7.8, 10.1, 13.7, 13.87]) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.038, 100), ringMaterial);
@@ -172,14 +172,19 @@ function portalWindow(geometry, tint, thumbnail, grain) {
         float bevel = max(molding.x, molding.y);
         color *= mix(.68, 1.0, smoothstep(-.022, .0, bevel));
         color += vec3(.20, .12, .047) * (1.0 - smoothstep(.003, .014, abs(bevel)));
-        // Inscribe the whole image in the rectangle below the curved crown.
-        vec2 size = vec2(min(1.48, 1.04 * photoAspect), min(1.04, 1.48 / photoAspect));
+        // Fit each print inside its mat, with the same inset on all four edges.
+        const vec2 mount = vec2(1.48, 1.04);
+        const float margin = .12;
+        vec2 aperture = mount - 2. * margin;
+        vec2 aspect = vec2(photoAspect, 1.);
+        vec2 size = aspect * min(aperture.x / photoAspect, aperture.y);
         vec2 local = leaf - vec2(0.0, 2.09);
         vec2 outside = abs(local) - .5 * size;
         float border = max(outside.x, outside.y);
-        if (border <= .025) {
-          if (border > 0.0) color = mix(vec3(.23,.13,.055), vec3(.67,.45,.18), smoothstep(.0,.016,border));
-          else color = texture2D(thumbnail, local / size + .5).rgb;
+        if (border <= 0.) color = texture2D(thumbnail, local / size + .5).rgb;
+        else if (border <= margin) color = vec3(.054,.068,.077);
+        else if (border <= margin + .025) {
+          color = mix(vec3(.23,.13,.055), vec3(.67,.45,.18), smoothstep(margin, margin+.016, border));
         }
         float joint = abs(leaf.x);
         color *= mix(.42, 1., smoothstep(.0,.009,joint));
@@ -201,10 +206,10 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     Math.floor(renderer.capabilities.maxTextureSize / 780));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xd0bedb);
-  scene.fog = new THREE.FogExp2(0xd0bedb, .0075);
+  scene.background = new THREE.Color(0xbacfd9);
+  scene.fog = new THREE.FogExp2(0xbacfd9, .0075);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 280);
-  scene.add(new THREE.HemisphereLight(0xe9edff, 0x9c86ab, 1.18));
+  scene.add(new THREE.HemisphereLight(0xe9edff, 0x85989e, 1.18));
   const key = new THREE.DirectionalLight(0xffeee1, 2.4);
   key.position.set(-14, 29, 17);
   scene.add(key);
@@ -214,7 +219,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   Object.assign(key.shadow.camera, { left: -41, right: 41, top: 41, bottom: -41, near: .1, far: 95 });
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.normalBias = .035;
-  const rim = new THREE.DirectionalLight(0xc5afff, .85);
+  const rim = new THREE.DirectionalLight(0xa9c7fc, .85);
   rim.position.set(7, 6, -9);
   scene.add(rim);
   addHighlands(scene);
