@@ -1,11 +1,11 @@
 import * as THREE from '../vendor/three/three.module.js';
 
-const launchZ = 16;
+const launchZ = 9.5;
 
 // Both walking and flight use these permanent locations on the plaza.
 export function placeAirgate(stand, index) {
-  const angle = (index - 2) * .32;
-  const distance = [27, 30, 33, 30, 27][index];
+  const angle = (index - 2) * .34;
+  const distance = [31, 35, 38, 35, 31][index];
   stand.scale.setScalar(2);
   stand.rotation.y = -angle;
   stand.position.set(Math.sin(angle) * distance, 0, launchZ - Math.cos(angle) * distance);
