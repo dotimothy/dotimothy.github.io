@@ -15,7 +15,7 @@ export function addHighlands(scene) {
     shade.set(tint).multiplyScalar(value);
     for (let j = 0; j < 3; j++) colors.push(shade.r, shade.g, shade.b);
   }
-  const strata = [0x595e86, 0xb58071, 0xe4a773, 0xb87855, 0xf0bc80, 0xebcd90, 0x77a34c];
+  const strata = [0x544771, 0x7a6ab1, 0x699fcb, 0x4dada8, 0xe3c382, 0xe79588, 0xa08ab1];
   const batches = new Map();
   const trunk = new THREE.CylinderGeometry(0.7, 1, 1, 8);
   const foliage = new THREE.IcosahedronGeometry(1, 1);
@@ -32,8 +32,8 @@ export function addHighlands(scene) {
   }
   function tree(x, y, z, s) {
     piece(trunk, x, y + 1.6 * s, z, 0.32 * s, 3.2 * s, 0.32 * s, 0x735349);
-    piece(foliage, x, y + 3.65 * s, z, 2.1 * s, 1.65 * s, 1.9 * s, 0x479866);
-    piece(foliage, x + 0.35 * s, y + 4.25 * s, z, 1.78 * s, 1.36 * s, 1.67 * s, 0x85bb55);
+    piece(foliage, x, y + 3.65 * s, z, 2.1 * s, 1.65 * s, 1.9 * s, 0x497f8b);
+    piece(foliage, x + 0.35 * s, y + 4.25 * s, z, 1.78 * s, 1.36 * s, 1.67 * s, 0x8cccb5);
   }
   function observatory(x, y, z, s, accent) {
     piece(drum, x, y + 2.6 * s, z, 2.8 * s, 5.2 * s, 2.8 * s, 0xf8e5c2);
@@ -82,7 +82,7 @@ export function addHighlands(scene) {
       previous = ring;
     }
     for (let i = 0; i < count; i++)
-      triangle(previous[i], [x, height, z], previous[(i + 1) % count], 0xa7c966, 0.94 + random() * 0.06);
+      triangle(previous[i], [x, height, z], previous[(i + 1) % count], 0x88c2ac, 0.94 + random() * 0.06);
     for (let i = 0; i < 6; i++) {
       const a = random() * Math.PI * 2,
         d = r * (0.25 + 0.32 * random());
@@ -100,8 +100,8 @@ export function addHighlands(scene) {
   }
   // A legible silhouette and a landmark on either side of the main entrance.
   for (const [x, z, r, h, s, color] of [
-    [-38, -56, 19, 10, 1.62, 0xe86e40],
-    [40, -66, 24, 15, 1.8, 0x35a8bd],
+    [-38, -56, 19, 10, 1.62, 0xe76e91],
+    [40, -66, 24, 15, 1.8, 0x8277ce],
   ]) {
     mesa(x, z, r, h);
     observatory(x, h, z, s, color);

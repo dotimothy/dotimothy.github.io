@@ -8,14 +8,15 @@ import { createController, readStick, constrainToPlaza, floor, plazaCenterZ, pla
 import { addHighlands } from './portfolio-3d-highlands.js';
 import { createFlight } from './portfolio-3d-flight.js';
 import { createTraveler } from './portfolio-3d-traveler.js';
+import { spectrum, spectrumAt } from './portfolio-3d-palette.js';
 
 const sections = [
-  { id: 'about', label: 'About', color: 0x67c3f0 },
-  { id: 'experience', label: 'Experience', color: 0xe6a77f },
-  { id: 'projects', label: 'Projects', color: 0xf0cc83 },
-  { id: 'interests', label: 'Interests', color: 0xc0a1f2 },
-  { id: 'contact', label: 'Contact', color: 0x8cdbbd },
-  { id: 'return-2d', label: 'Return to 2D', color: 0x78fff1 },
+  { id: 'about', label: 'About', color: spectrum[0] },
+  { id: 'experience', label: 'Experience', color: spectrum[1] },
+  { id: 'projects', label: 'Projects', color: spectrum[3] },
+  { id: 'interests', label: 'Interests', color: spectrum[5] },
+  { id: 'contact', label: 'Contact', color: spectrum[6] },
+  { id: 'return-2d', label: 'Return to 2D', color: spectrum[4] },
 ];
 
 function arch(width, shoulders, bottom = 0) {
@@ -96,14 +97,25 @@ function slateTexture() {
 
 function addPlaza(scene) {
   const map = slateTexture();
-  const stone = new THREE.MeshStandardMaterial({ color: 0xd5d3c2, map, bumpMap: map, bumpScale: .055, roughness: .87, metalness: .03 });
-  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(14, 14.4, 0.34, 80), stone);
+  const stone = new THREE.MeshStandardMaterial({ vertexColors: true, map, bumpMap: map, bumpScale: .055, roughness: .87, metalness: .03 });
+  const paving = new THREE.CylinderGeometry(14, 14.4, 0.34, 80);
+  const positions = paving.getAttribute('position');
+  const colors = [];
+  const pearl = new THREE.Color(0xcdc3d6);
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), z = positions.getZ(i);
+    const color = spectrumAt(Math.atan2(z, x) / (2 * Math.PI));
+    color.lerp(pearl, Math.hypot(x, z) < 1 ? 1 : .32);
+    colors.push(color.r, color.g, color.b);
+  }
+  paving.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const plaza = new THREE.Mesh(paving, stone);
   plaza.position.set(0, floor - plaza.geometry.parameters.height / 2, -1);
   plaza.receiveShadow = true;
   scene.add(plaza);
 
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0xb99560, transparent: true, opacity: 0.31, side: THREE.DoubleSide,
+    color: 0xdfd3f3, transparent: true, opacity: 0.52, side: THREE.DoubleSide,
   });
   for (const radius of [3.05, 5.2, 7.8, 10.1, 13.7, 13.87]) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.038, 100), ringMaterial);
@@ -189,11 +201,11 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     Math.floor(renderer.capabilities.maxTextureSize / 780));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xaad8df);
-  scene.fog = new THREE.FogExp2(0xaad8df, .0075);
+  scene.background = new THREE.Color(0xd0bedb);
+  scene.fog = new THREE.FogExp2(0xd0bedb, .0075);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 280);
-  scene.add(new THREE.HemisphereLight(0xd7f2ff, 0x9f8797, 1.18));
-  const key = new THREE.DirectionalLight(0xffe5b3, 2.4);
+  scene.add(new THREE.HemisphereLight(0xe9edff, 0x9c86ab, 1.18));
+  const key = new THREE.DirectionalLight(0xffeee1, 2.4);
   key.position.set(-14, 29, 17);
   scene.add(key);
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -202,7 +214,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   Object.assign(key.shadow.camera, { left: -41, right: 41, top: 41, bottom: -41, near: .1, far: 95 });
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.normalBias = .035;
-  const rim = new THREE.DirectionalLight(0xa0bcff, .85);
+  const rim = new THREE.DirectionalLight(0xc5afff, .85);
   rim.position.set(7, 6, -9);
   scene.add(rim);
   addHighlands(scene);
@@ -237,7 +249,6 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   traveler.pose.add(flight.aura);
   let move;
   const pathGeometry = new THREE.PlaneGeometry(.45, .88);
-  const pathMaterial = new THREE.MeshBasicMaterial({ color: 0xd5b879, transparent: true, opacity: .6 });
   const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const aim = new THREE.Vector2();
@@ -323,6 +334,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       plaque.paint(cardFor(id));
     }
     // The same inlaid path leads through the arch to its reading station.
+    const pathMaterial = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .50 });
     for (let step = 1; step <= 16; step++) {
       const marker = new THREE.Mesh(pathGeometry, pathMaterial);
       marker.rotation.x = -Math.PI / 2;

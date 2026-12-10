@@ -1,5 +1,7 @@
 import * as THREE from '../vendor/three/three.module.js';
 
+import { spectrumAt } from './portfolio-3d-palette.js';
+
 // Repeated pieces share geometry and materials across the sky islands.
 export function addSanctuary(scene) {
   const marble = new THREE.MeshStandardMaterial({ color: 0xaab1c7, roughness: .89, flatShading: true });
@@ -53,7 +55,7 @@ export function compassRose(scene) {
     for (const side of [-1, 1]) {
       vertices.push(dx * 1.25, 0, dz * 1.25, dx * length, 0, dz * length,
         dx * 2.8 - side * dz * .24, 0, dz * 2.8 + side * dx * .24);
-      const tint = new THREE.Color(side > 0 ? 0xbf995a : 0x776a59);
+      const tint = spectrumAt(i / 16).multiplyScalar(side > 0 ? .84 : .32);
       for (let j = 0; j < 3; j++) colors.push(tint.r, tint.g, tint.b);
     }
   }
