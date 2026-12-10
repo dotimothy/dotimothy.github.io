@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three/three.module.js';
 
 // A single vertex-colored landform mesh shares the skyline with instanced props.
 export function addHighlands(scene) {
+  const stations = new Map();
   let seed = 454650;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -39,7 +40,7 @@ export function addHighlands(scene) {
     piece(foliage, x, y + 3.65 * s, z, 2.1 * s, 1.65 * s, 1.9 * s, 0x497f8b);
     piece(foliage, x + 0.35 * s, y + 4.25 * s, z, 1.78 * s, 1.36 * s, 1.67 * s, 0x8cccb5);
   }
-  function observatory(x, y, z, s, accent) {
+  function observatory(x, y, z, s, accent, exhibit) {
     piece(drum, x, y + 2.6 * s, z, 2.8 * s, 5.2 * s, 2.8 * s, 0xf8e5c2);
     piece(drum, x, y + 3.9 * s, z, 2.85 * s, 0.95 * s, 2.85 * s, 0x284c68);
     piece(drum, x, y + 5.2 * s, z, 3.45 * s, 0.42 * s, 3.45 * s, 0xf3c863);
@@ -72,6 +73,18 @@ export function addHighlands(scene) {
     barrel(2.65, .20, .49, 0x526d83);
     barrel(3.68, .48, .54, 0x253a50);
     barrel(3.93, .03, .43, 0x4689a2);
+    if (exhibit) {
+      // Each reading deck extends from the dome's gallery toward the plaza.
+      const station = new THREE.Group();
+      const bearing = Math.atan2(-x, 12 - z);
+      station.rotation.y = bearing + .62;
+      station.position.set(x + Math.sin(bearing) * 4.7 * s, deck, z + Math.cos(bearing) * 4.7 * s);
+      scene.add(station);
+      const { x: dx, z: dz } = station.position;
+      piece(drum, dx, deck - .48, dz, 4.2, .72, 4.2, 0x32445c);
+      piece(drum, dx, deck - .09, dz, 4.24, .18, 4.24, 0xc5ad78);
+      stations.set(exhibit, station);
+    }
   }
   function mesa(x, z, r, height) {
     const count = 48;
@@ -120,6 +133,7 @@ export function addHighlands(scene) {
       tree(x + Math.cos(a) * d, height, z + Math.sin(a) * d * 0.72, 0.65 + random() * 0.75);
     }
   }
+  const outerExhibits = { 6: 'contact', 9: 'projects', 12: 'experience' };
   for (let i = 0; i < 20; i++) {
     const a = (i * Math.PI) / 10,
       distance = 91 + random() * 22,
@@ -127,15 +141,15 @@ export function addHighlands(scene) {
     const x = Math.sin(a) * distance,
       z = Math.cos(a) * distance - 5;
     mesa(x, z, 13 + random() * 14, height);
-    if (i % 3 === 0) observatory(x, height, z, 1 + random(), i % 2 ? 0xe56e42 : 0x32aaa8);
+    if (i % 3 === 0) observatory(x, height, z, 1 + random(), i % 2 ? 0xe56e42 : 0x32aaa8, outerExhibits[i]);
   }
   // A legible silhouette and a landmark on either side of the main entrance.
-  for (const [x, z, r, h, s, color] of [
-    [-38, -56, 19, 10, 1.62, 0xd68b25],
-    [40, -66, 24, 15, 1.8, 0x8277ce],
+  for (const [x, z, r, h, s, color, exhibit] of [
+    [-38, -56, 19, 10, 1.62, 0xd68b25, 'about'],
+    [40, -66, 24, 15, 1.8, 0x8277ce, 'interests'],
   ]) {
     mesa(x, z, r, h);
-    observatory(x, h, z, s, color);
+    observatory(x, h, z, s, color, exhibit);
   }
   // The split, tilted solar dial is visible from the arrival terrace and in flight.
   const dial = new THREE.Group();
@@ -214,4 +228,5 @@ export function addHighlands(scene) {
     });
     scene.add(mesh);
   }
+  return stations;
 }

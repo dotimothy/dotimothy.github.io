@@ -4,7 +4,7 @@ import { createPlaque } from './portfolio-3d-plaque.js';
 
 import { addSanctuary, compassRose, makeRelic } from './portfolio-3d-sanctuary.js';
 
-import { createPassage, dressAirgate, placeAirgate } from './portfolio-3d-airgate.js';
+import { createExitPassage, dressAirgate, flyToObservatory, placeAirgate } from './portfolio-3d-airgate.js';
 import { createController, readStick, constrainToPlaza, floor, plazaCenterZ, plazaRadius } from './portfolio-3d-controller.js';
 import { addHighlands } from './portfolio-3d-highlands.js';
 import { createReflections } from './portfolio-3d-reflections.js';
@@ -224,7 +224,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
   const rim = new THREE.DirectionalLight(0xa9c7fc, .85);
   rim.position.set(7, 6, -9);
   scene.add(rim);
-  addHighlands(scene);
+  const stations = addHighlands(scene);
   const ruins = new THREE.Group();
   ruins.position.z = -31;
   scene.add(ruins);
@@ -331,23 +331,24 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     keystone.scale.set(.84, 1.9, .9);
     keystone.position.set(0, 3.15, .32);
     const nameplate = boardLabel(label, textScale);
-    const { island, tunnel } = dressAirgate(color);
-    stand.add(stone, edge, doorway, inlay, panel, orb, halo, keystone, hit, nameplate, island, tunnel);
+    const { island, tunnel } = dressAirgate(color, isExit);
+    stand.add(stone, edge, doorway, inlay, panel, orb, halo, keystone, hit, nameplate, island);
+    if (tunnel) stand.add(tunnel);
     for (const mesh of [stone, edge, doorway, inlay, keystone]) mesh.castShadow = true;
     scene.add(stand);
 
-    island.visible = true;
     nameplate.position.y = 3.84;
     nameplate.scale.set(3.05, 1.02, 1);
     const plaque = isExit ? null : createPlaque(Math.min(2, textScale), refresh);
+    const station = stations.get(id);
     if (plaque) {
-      plaque.object.position.set(0, 1.42, -8);
-      plaque.object.scale.setScalar(.34);
+      plaque.object.position.set(0, 2.65, 0);
+      plaque.object.scale.setScalar(.68);
       plaque.face.userData.id = id;
-      stand.add(plaque.object);
+      station.add(plaque.object);
       plaque.paint(cardFor(id));
     }
-    // The same inlaid path leads through the arch to its reading station.
+    // Inlaid tiles mark departures from the plaza.
     const pathMaterial = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .50 });
     for (let step = 1; step <= 16; step++) {
       const marker = new THREE.Mesh(pathGeometry, pathMaterial);
@@ -361,7 +362,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     link.href = isExit ? '../#title' : '#' + id;
     link.dataset.section = id;
     link.textContent = label;
-    return { id, stand, inlay, panel, orb, hit, link, nameplate, halo, island, tunnel, color, plaque };
+    return { id, stand, inlay, panel, orb, hit, link, nameplate, halo, island, tunnel, color, plaque, station };
   });
   const hits = portals.map(({ hit }) => hit);
   const selectable = [...hits, ...portals.filter(portal => portal.plaque).map(portal => portal.plaque.face)];
@@ -826,13 +827,13 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       return;
     }
     if (mapOpen) toggleMap();
-    const passage = createPassage(portal, pawn, camera);
+    const passage = portal.station ? flyToObservatory(portal.station, pawn, camera) : createExitPassage(portal, pawn, camera);
     move = { id, start: performance.now(), passage };
     nearestButton.disabled = true;
     chart.disabled = true;
     container.classList.add('entering-portal');
     traveler.glide(true);
-    caption.textContent = id === 'return-2d' ? 'Returning to 2D' : 'Entering ' + portal.link.textContent;
+    caption.textContent = id === 'return-2d' ? 'Returning to 2D' : 'Flying to ' + portal.link.textContent + ' Observatory';
     container.style.setProperty('--gate-color', '#' + portal.color.toString(16).padStart(6, '0'));
     refresh();
   }
@@ -894,7 +895,8 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
         gateLocal.y += .85;
         portal.stand.worldToLocal(gateLocal);
         const { x, y, z } = gateLocal;
-        const distance = Math.hypot(x, y - 1.6, z);
+        const deckDistance = portal.plaque ? portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) : Infinity;
+        const distance = Math.min(Math.hypot(x, y - 1.6, z), deckDistance);
         if (distance < nearestDistance) {
           nearestDistance = distance;
           nearest = portal;
@@ -912,20 +914,25 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       nearest = null;
       for (const portal of portals) {
         const pos = portal.stand.position;
-        const distance = Math.min(Math.hypot(pos.x - pawn.position.x, pos.z - pawn.position.z),
-          portal.plaque ? portal.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) : Infinity);
+        const distance = Math.hypot(pos.x - pawn.position.x, pos.z - pawn.position.z);
         if (distance < closest) { nearest = portal; closest = distance; }
       }
     }
     nearestButton.disabled = !nearest || mapOpen || exhibitOpen || Boolean(move);
     nearestButton.hidden = nearestButton.disabled;
-    const enterLabel = nearest?.id === 'return-2d' ? 'Return to 2D' : nearest ? 'Enter ' + nearest.link.textContent : 'Enter Portal';
-    if (nearestButton.textContent !== enterLabel) labelControl(nearestButton, enterLabel, nearest === exitPortal ? 'sign-out' : 'sign-in');
+    if (nearest && !nearestButton.hidden) {
+      const atStation = nearest.plaque && nearest.plaque.object.getWorldPosition(projected).distanceTo(pawn.position) < 5;
+      const label = nearest === exitPortal ? 'Return to 2D'
+        : atStation ? 'Read ' + nearest.link.textContent : 'Fly to ' + nearest.link.textContent + ' Observatory';
+      if (nearestButton.textContent !== label) {
+        labelControl(nearestButton, label, nearest === exitPortal ? 'sign-out' : atStation ? 'book' : 'paper-plane');
+      }
+    }
     lastTime = now;
     if (move) {
       const progress = motion.matches ? 1 : THREE.MathUtils.clamp((now - move.start) / move.passage.duration, 0, 1);
       move.passage.draw(progress);
-      veil.style.opacity = THREE.MathUtils.smoothstep(progress, .80, 1);
+      if (move.id === 'return-2d') veil.style.opacity = THREE.MathUtils.smoothstep(progress, .80, 1);
       if (progress === 1 && !move.arrived) {
         move.arrived = true;
         openDestination(move.id);
@@ -976,7 +983,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       if (t === 1) viewBlend = undefined;
     }
     const boost = flying && exploring && !motion.matches ? controller.air.boost : 0;
-    flight.updateAura(move || exhibitOpen ? 0 : auraOpacity, controller.air.boost, time);
+    flight.updateAura(move ? Number(move.id !== 'return-2d') : exhibitOpen ? 0 : auraOpacity, controller.air.boost, time);
     flight.updateWake(pawn, controller.air, boost, time);
     if (exploring) {
       const fov = 52 + 11 * boost;
@@ -1045,11 +1052,13 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     camera.fov = exhibitOpen ? 36 : 52;
     if (exhibitOpen) {
       readingPortal.plaque.object.getWorldPosition(target);
-      // Keep the eye between the gate and the plaque on tall screens.
-      const fit = Math.max(8, 9.4 / aspect);
+      // Frame the exhibit from the open side of its observation deck.
+      // Leave room beside the plaque for the telescope on wide screens.
+      if (aspect > 1.2) target.add(projected.set(.85, 0, 0).applyQuaternion(readingPortal.station.quaternion));
+      const fit = Math.max(9.8, 9.4 / aspect);
       const depth = Math.min(10, fit);
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 10) * fit / depth));
-      cameraRest.set(0, 0, depth).applyQuaternion(readingPortal.stand.quaternion).add(target);
+      cameraRest.set(0, 0, depth).applyQuaternion(readingPortal.station.quaternion).add(target);
     } else if (mapOpen) {
       target.set(0, 0, -6);
       const distance = Math.max(40, 53 / aspect);
@@ -1239,7 +1248,6 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
 
   return {
     dispose,
-    explorationHash: () => flying ? '#flight' : '#board',
     pauseInput() {
       releaseMouse();
       clearInput();
@@ -1247,7 +1255,7 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
     showExhibit(exhibit, airborne = false) {
       const previousPortal = readingPortal;
       viewBlend = undefined;
-      const reveal = exhibit && move?.arrived && !motion.matches;
+      if (exhibit && move?.arrived) easeCamera();
       const changingMode = initialized && !exhibit && !previousPortal && airborne !== flying;
       move = undefined;
       transfer = undefined;
@@ -1285,28 +1293,26 @@ export function mountPortfolio3D(container, { onNavigate, onError, onFirstFrame,
       }
       initialized = true;
       if (readingPortal && readingPortal !== previousPortal) {
-        // Stand at the far end of this gate's tunnel while reading.
-        pawn.position.set(0, 0, -5);
-        readingPortal.stand.localToWorld(pawn.position);
-        pawn.position.y = flying ? 2.35 : floor;
-        setFlight(flying, readingPortal.stand.rotation.y);
+        pawn.position.set(0, .65, 2.8);
+        readingPortal.station.localToWorld(pawn.position);
+        setFlight(true, readingPortal.station.rotation.y + Math.PI);
       } else if (previousPortal && !readingPortal) {
         easeCamera();
-        faceEntrance(previousPortal, airborne);
+        if (airborne) setFlight(true, previousPortal.station.rotation.y + Math.PI);
+        else faceEntrance(previousPortal, false);
       }
       if (readingPortal) readingPortal.plaque.paint(exhibit);
       caption.textContent = '';
       container.classList.remove('entering-portal');
       veil.style.opacity = 0;
       for (const animation of veil.getAnimations()) animation.cancel();
-      if (reveal) veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
       nearest = null;
       nearestButton.disabled = true;
       walkBar.hidden = chart.hidden = exhibitOpen;
       chart.disabled = false;
       pawn.visible = !exhibitOpen;
       for (const { link, tunnel, panel, nameplate, orb, halo } of portals) {
-        tunnel.visible = false;
+        if (tunnel) tunnel.visible = false;
         panel.material.uniforms.opening.value = 0;
         nameplate.visible = orb.visible = halo.visible = true;
         link.hidden = exhibitOpen;

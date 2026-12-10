@@ -65,7 +65,7 @@ function show(focus = false) {
     }).filter(Boolean));
     readingKeys.textContent = [currentCard.actions[0] || currentCard.actions[2] ? '← / → Browse' : '',
       currentCard.actions[1] ? 'Enter to Open Link' : '', 'Esc to Resume Exploring'].filter(Boolean).join(' · ');
-    map.href = scene?.explorationHash() || '#board';
+    map.href = scene ? '#flight' : '#board';
   }
   scene?.showExhibit(currentCard, location.hash === '#flight');
   if (scene) {

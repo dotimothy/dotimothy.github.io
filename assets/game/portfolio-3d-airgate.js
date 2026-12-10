@@ -11,7 +11,7 @@ export function placeAirgate(stand, index) {
   stand.position.set(Math.sin(angle) * distance, 0, launchZ - Math.cos(angle) * distance);
 }
 
-export function dressAirgate(tint) {
+export function dressAirgate(tint, isExit) {
   const island = new THREE.Group();
   const rock = new THREE.MeshStandardMaterial({ color: 0x454255, roughness: .9, flatShading: true });
   const crystal = new THREE.MeshStandardMaterial({ color: tint, emissive: tint, emissiveIntensity: .55, metalness: .35 });
@@ -30,7 +30,6 @@ export function dressAirgate(tint) {
     gem.rotation.z = -side * .27;
     island.add(gem);
   }
-  const hoop = new THREE.TorusGeometry(1, .022, 6, 72);
   const glow = new THREE.MeshBasicMaterial({ color: tint, fog: false });
   const trail = new THREE.Group();
   for (let i = 1; i <= 4; i++) {
@@ -40,7 +39,9 @@ export function dressAirgate(tint) {
     trail.add(rune);
   }
   island.add(trail);
+  if (!isExit) return { island };
 
+  const hoop = new THREE.TorusGeometry(1, .022, 6, 72);
   const tunnel = new THREE.Group();
   tunnel.position.y = 1.6;
   const gold = new THREE.MeshBasicMaterial({ color: 0xffdfa3 });
@@ -60,13 +61,13 @@ export function dressAirgate(tint) {
   const streaks = new THREE.BufferGeometry();
   streaks.setAttribute('position', new THREE.Float32BufferAttribute(sparks, 3));
   tunnel.add(new THREE.LineSegments(streaks, new THREE.LineBasicMaterial({ color: tint, fog: false })));
-  tunnel.visible = island.visible = false;
+  tunnel.visible = false;
   return { island, tunnel };
 }
 
 // The approach meets the threshold on its normal, then the chase camera
 // overtakes the traveler and passes between the rings of the selected gate.
-export function createPassage(portal, pawn, camera) {
+export function createExitPassage(portal, pawn, camera) {
   const stand = portal.stand;
   const center = stand.localToWorld(new THREE.Vector3(0, 1.6, .05));
   const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(stand.quaternion);
@@ -78,7 +79,7 @@ export function createPassage(portal, pawn, camera) {
   const control = from.clone().lerp(center, .35);
   control.y += Math.min(2, distance * .065);
   if (behindGate) {
-    // Loop around the frame so both approaches emerge on the gallery side.
+    // Loop around the frame so both approaches emerge on the exit side.
     control.copy(center).addScaledVector(normal, 8);
     control.x += normal.z * 8;
     control.z -= normal.x * 8;
@@ -111,6 +112,41 @@ export function createPassage(portal, pawn, camera) {
       camera.quaternion.slerp(rotationStart, 1 - alignment);
       pawn.visible = chase > .20;
       portal.panel.material.uniforms.opening.value = THREE.MathUtils.smoothstep(t, 0, .50);
+    },
+  };
+}
+
+// Fly above the highlands, then approach the open side of the observatory deck.
+export function flyToObservatory(station, pawn, camera) {
+  const from = pawn.position.clone();
+  const to = station.localToWorld(new THREE.Vector3(0, .65, 2.8));
+  const aim = station.localToWorld(new THREE.Vector3(0, 2.65, 0));
+  const distance = from.distanceTo(to);
+  const approach = station.localToWorld(new THREE.Vector3(0, 5, 14));
+  const crest = from.clone().lerp(approach, .45);
+  crest.y = Math.max(from.y, approach.y) + Math.min(16, distance * .18);
+  const course = new THREE.CatmullRomCurve3([from, crest, approach, to]);
+  const cameraStart = camera.position.clone(), rotationStart = camera.quaternion.clone();
+  const position = new THREE.Vector3(), tangent = new THREE.Vector3(), sight = new THREE.Vector3();
+  const direction = new THREE.Vector3(0, 0, -1).applyQuaternion(station.quaternion);
+  return {
+    duration: THREE.MathUtils.clamp(1800 + distance * 24, 2400, 5200),
+    draw(t) {
+      const u = t * t * (3 - 2 * t);
+      course.getPointAt(u, position);
+      course.getTangentAt(u, tangent);
+      const docking = THREE.MathUtils.smoothstep(t, .70, 1);
+      tangent.lerp(direction, docking).normalize();
+      pawn.position.copy(position);
+      pawn.rotation.set(.95 * (1 - docking), Math.atan2(tangent.x, tangent.z), 0, 'YXZ');
+      camera.position.copy(position).addScaledVector(tangent, -7);
+      camera.position.y += 2.6;
+      const takeoff = THREE.MathUtils.smoothstep(t, 0, .23);
+      camera.position.lerp(cameraStart, 1 - takeoff);
+      sight.copy(position).addScaledVector(tangent, 4);
+      sight.y += 1.2;
+      camera.lookAt(sight.lerp(aim, docking));
+      camera.quaternion.slerp(rotationStart, 1 - takeoff);
     },
   };
 }
