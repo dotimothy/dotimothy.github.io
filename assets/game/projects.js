@@ -88,6 +88,14 @@ window.PROJECTS = [
 
   /* ---------- Hackathons ---------- */
   {
+    id: 'recoup', title: 'Recoup', cat: 'hack', year: 2026,
+    blurb: 'A personal finance agent built with Scarlet Zhan at the Personal Agents Hackathon. In the demo, Recoup cancels a simulated gym membership after approval, then checks the merchant’s account before recording estimated annual savings.',
+    tags: ['Python', 'OpenAI', 'WhatsApp', 'Browser Automation'],
+    img: 'recoup.jpg',
+    live: 'https://timothydo.me/personal-agents-hackathon/', liveLabel: 'Open Project Page',
+    repo: 'https://github.com/dotimothy/personal-agents-hackathon'
+  },
+  {
     id: 'dispatchiq', title: 'DispatchIQ', cat: 'hack', year: 2026, featured: true,
     blurb: 'Multilingual call documentation support for emergency dispatchers, built for SpeedHacks 2026. Local models transcribe and translate the call, then suggest each form field with a confidence score and the quote it came from. A human approves everything.',
     tags: ['Python', 'Whisper', 'Laya', 'Piper TTS'],
