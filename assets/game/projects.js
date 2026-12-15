@@ -97,6 +97,14 @@ window.PROJECTS = [
     repo: 'https://github.com/dotimothy/personal-agents-hackathon'
   },
   {
+    id: 'takedown-orchestrator', title: 'Takedown Orchestrator', cat: 'hack', year: 2026,
+    blurb: 'A cyberdefense hackathon prototype that gathers scan findings and report outcomes in a Streamlit dashboard. I worked on the Semgrep scanner, and the team demonstrated the reporting workflow in a controlled environment.',
+    collaborators: ['Nayeon Shin', 'Sebastian (OutBlade)', 'Tzu Shun Chou'],
+    tags: ['Python', 'Semgrep', 'Streamlit', 'ClickHouse', 'Akash Network'],
+    img: null,
+    repo: 'https://github.com/nayeonshin/cyberdefense-hackathon'
+  },
+  {
     id: 'dispatchiq', title: 'DispatchIQ', cat: 'hack', year: 2026,
     blurb: 'Multilingual call documentation support for emergency dispatchers, built for SpeedHacks 2026. Local models transcribe and translate the call, then suggest each form field with a confidence score and the quote it came from. A human approves everything.',
     collaborators: ['Abraham Sameer', 'Geoffrey (Shihao Ju)'],
