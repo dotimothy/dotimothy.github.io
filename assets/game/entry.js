@@ -95,7 +95,10 @@ const parkNames = parkStops.map(stop => stop.name).join(', ');
 const facts = [
   ...parkFacts,
   ...sections,
-  ...window.PROJECTS.map(({ title, year, blurb, tags }) => `${title} (${year}). ${blurb} Tools: ${tags.join(', ')}.`),
+  ...window.PROJECTS.map(({ title, year, blurb, tags, collaborators }) => {
+    const credits = collaborators?.length ? ` Built with ${collaborators.join(', ')}.` : '';
+    return `${title} (${year}). ${blurb}${credits} Tools: ${tags.join(', ')}.`;
+  }),
 ];
 
 const history = [];
