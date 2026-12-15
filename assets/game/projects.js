@@ -83,7 +83,7 @@ window.PROJECTS = [
     blurb: 'Robot policy compilation and deployment for the SiMa.ai Modalix, with the ACT, SmolVLA and GR00T training stacks.',
     tags: ['Python', 'Robot Policies', 'ACT', 'SmolVLA', 'GR00T'],
     img: null,
-    repo: 'https://github.com/dotimothy/SiMaSandbox'
+    repo: 'https://github.com/sima-neat/polima'
   },
 
   /* ---------- Hackathons ---------- */
