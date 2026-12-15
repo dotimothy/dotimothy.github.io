@@ -14,8 +14,7 @@ Fly through the starfield to the doors and select **Enter Site**. On the title s
 | --- | --- |
 | [About](https://timothydo.me/#about) | Select **Keep Talking** for a short introduction, then scroll to my background, skills, and résumé. |
 | [Experience](https://timothydo.me/#experience) | Follow the work and education timeline. Select a photo to open it with its caption. |
-| [Projects](https://timothydo.me/#projects) | Select a featured project to see its tools, thumbnail, and links. |
-| [Full Project Catalog](https://timothydo.me/portfolio/) | Filter by category or search by project name, tool, or year. |
+| [Projects](https://timothydo.me/portfolio/) | Browse the full catalog or search by project name, tool, collaborator, or year. |
 | [Interests](https://timothydo.me/#interests) | Open photos from TheDoLab, scouting, music, and photography. |
 | [Contact](https://timothydo.me/#contact) | Find email, social profiles, my résumé, and CV. The [contact directory](https://timothydo.me/contact/) also offers compact icon shortcuts. |
 
@@ -30,13 +29,6 @@ Fly through the starfield to the doors and select **Enter Site**. On the title s
 <summary>Experience walkthrough</summary>
 
 ![The experience timeline opens a SiMa.ai team photograph, then scrolls through the entries](docs/media/experience.gif)
-
-</details>
-
-<details>
-<summary>Featured Projects walkthrough</summary>
-
-![Selecting Neat Change Studio and DispatchIQ updates the project details and thumbnail](docs/media/projects.gif)
 
 </details>
 

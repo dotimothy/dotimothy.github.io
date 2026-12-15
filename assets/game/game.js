@@ -150,34 +150,29 @@
     var catBy = {};
     cats.forEach(function (c) { catBy[c.key] = c; });
 
-    var full = host.getAttribute('data-projectlog') === 'full';
     var imgBase = host.getAttribute('data-img-base') || '';
-    var pool = full ? all.slice() : all.filter(function (q) { return q.featured; });
     var state = { cat: 'all', query: '', id: null, open: true };
     var visible = [];
 
     host.innerHTML = '';
 
-    var chips = [], search = null;
-    if (full) {
-      var tools = doc.createElement('div');
-      tools.className = 'pl-tools';
-      var chipHtml = '<button type="button" class="chip" data-cat="all" aria-pressed="true">' + icon('star') + 'All <small>' + pool.length + '</small></button>';
-      cats.forEach(function (c) {
-        var n = pool.filter(function (q) { return q.cat === c.key; }).length;
-        if (n) chipHtml += '<button type="button" class="chip" data-cat="' + esc(c.key) + '" aria-pressed="false">' + icon(c.icon) + esc(c.label) + ' <small>' + n + '</small></button>';
-      });
-      tools.innerHTML =
-        '<div class="chips" role="group" aria-label="Filter projects by type">' + chipHtml + '</div>' +
-        '<label class="sr-only" for="pl-search">Search projects</label>' +
-        '<input class="pl-search" id="pl-search" type="search" placeholder="Search projects, tools or years" autocomplete="off">';
-      host.appendChild(tools);
-      chips = $all('.chip', tools);
-      search = $('.pl-search', tools);
-    }
+    var tools = doc.createElement('div');
+    tools.className = 'pl-tools';
+    var chipHtml = '<button type="button" class="chip" data-cat="all" aria-pressed="true">' + icon('star') + 'All <small>' + all.length + '</small></button>';
+    cats.forEach(function (c) {
+      var n = all.filter(function (q) { return q.cat === c.key; }).length;
+      if (n) chipHtml += '<button type="button" class="chip" data-cat="' + esc(c.key) + '" aria-pressed="false">' + icon(c.icon) + esc(c.label) + ' <small>' + n + '</small></button>';
+    });
+    tools.innerHTML =
+      '<div class="chips" role="group" aria-label="Filter projects by type">' + chipHtml + '</div>' +
+      '<label class="sr-only" for="pl-search">Search projects</label>' +
+      '<input class="pl-search" id="pl-search" type="search" placeholder="Search projects, people, tools or years" autocomplete="off">';
+    host.appendChild(tools);
+    var chips = $all('.chip', tools);
+    var search = $('.pl-search', tools);
 
     var grid = doc.createElement('div');
-    grid.className = 'projectlog' + (full ? ' projectlog--full' : '');
+    grid.className = 'projectlog projectlog--full';
     grid.innerHTML = '<div class="pl-side"><ul class="pl-list"></ul></div><div class="pl-pane"></div>';
     host.appendChild(grid);
     var list = $('.pl-list', grid);
@@ -188,7 +183,8 @@
     function matches(q) {
       if (state.cat !== 'all' && q.cat !== state.cat) return false;
       if (!state.query) return true;
-      var hay = (q.title + ' ' + q.blurb + ' ' + q.tags.join(' ') + ' ' + q.year + ' ' + (catBy[q.cat] ? catBy[q.cat].label : '')).toLowerCase();
+      var hay = [q.title, q.blurb, q.tags.join(' '), (q.collaborators || []).join(' '),
+        q.year, catBy[q.cat] ? catBy[q.cat].label : ''].join(' ').toLowerCase();
       return state.query.split(/\s+/).every(function (word) { return hay.indexOf(word) !== -1; });
     }
 
@@ -199,12 +195,12 @@
     }
 
     function renderList() {
-      var shown = pool.filter(matches);
+      var shown = all.filter(matches);
       var html = '';
       visible = [];
       if (!shown.length) {
         html = '<li class="pl-empty">No projects match that search. Clear it, or choose All, to see every project.</li>';
-      } else if (full && state.cat === 'all' && !state.query) {
+      } else if (state.cat === 'all' && !state.query) {
         cats.forEach(function (c) {
           var group = shown.filter(function (q) { return q.cat === c.key; });
           if (!group.length) return;
@@ -228,12 +224,16 @@
         ? '<div class="pl-art"><img src="' + esc(imgBase + q.img) + '" alt="" width="800" height="450" loading="lazy"></div>'
         : '<div class="pl-art pl-art--empty">' + icon(c.icon || 'star') + '</div>';
       var actions = '';
+      var credits = q.collaborators && q.collaborators.length
+        ? '<p><strong>Collaborators</strong><br>' + esc(q.collaborators.join(', ')) + '</p>'
+        : '';
       if (q.live) actions += '<a class="btn btn--primary" href="' + esc(q.live) + '" target="_blank" rel="noopener">' + esc(q.liveLabel || 'Open Project') + '</a>';
       if (q.repo) actions += '<a class="btn' + (q.live ? '' : ' btn--primary') + '" href="' + esc(q.repo) + '" target="_blank" rel="noopener">View Source on GitHub</a>';
       return art +
         '<p class="pl-kind">' + icon(c.icon || 'star') + esc(c.label || '') + '<span>' + esc(q.year) + '</span></p>' +
         '<h3>' + esc(q.title) + '</h3>' +
         '<p>' + esc(q.blurb) + '</p>' +
+        credits +
         '<ul class="tags">' + q.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
         '<div class="btn-row">' + actions + '</div>';
     }
@@ -249,7 +249,7 @@
       });
 
       var project = null;
-      pool.forEach(function (q) { if (q.id === state.id) project = q; });
+      all.forEach(function (q) { if (q.id === state.id) project = q; });
       if (detail.parentNode) detail.parentNode.removeChild(detail);
       if (!project || !current) return;
 
@@ -274,7 +274,7 @@
       else state.open = true;
       state.id = id;
       paint(focusItem);
-      if (full && window.history && window.history.replaceState) {
+      if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', '#project-' + id);
       }
     }
@@ -291,12 +291,10 @@
         renderList();
       });
     });
-    if (search) {
-      search.addEventListener('input', function () {
-        state.query = search.value.trim().toLowerCase();
-        renderList();
-      });
-    }
+    search.addEventListener('input', function () {
+      state.query = search.value.trim().toLowerCase();
+      renderList();
+    });
 
     if (phone.addEventListener) phone.addEventListener('change', function () { paint(false); });
     else if (phone.addListener) phone.addListener(function () { paint(false); });
@@ -304,12 +302,12 @@
     // Deep link: portfolio/#project-neat-genai-studio
     function fromHash() {
       var wanted = (window.location.hash.match(/^#project-(.+)$/) || [])[1];
-      if (!wanted || !pool.some(function (q) { return q.id === wanted; })) return false;
-      var project = pool.filter(function (q) { return q.id === wanted; })[0];
+      if (!wanted || !all.some(function (q) { return q.id === wanted; })) return false;
+      var project = all.filter(function (q) { return q.id === wanted; })[0];
       if (!matches(project)) {
         // The linked project is filtered out, so show everything again.
         state.cat = 'all'; state.query = '';
-        if (search) search.value = '';
+        search.value = '';
         chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === 'all' ? 'true' : 'false'); });
       }
       state.id = wanted; state.open = true;
@@ -322,11 +320,9 @@
     var linked = fromHash();
     renderList();
     if (linked) reveal();
-    if (full) {
-      window.addEventListener('hashchange', function () {
-        if (fromHash()) { renderList(); reveal(); }
-      });
-    }
+    window.addEventListener('hashchange', function () {
+      if (fromHash()) { renderList(); reveal(); }
+    });
 
     return {
       host: host,
@@ -339,7 +335,7 @@
         state.open = true;
         state.id = visible[j].id;
         paint(true);
-        if (full && window.history && window.history.replaceState) window.history.replaceState(null, '', '#project-' + state.id);
+        if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#project-' + state.id);
       }
     };
   }
@@ -395,6 +391,10 @@
   }
 
   function show(name, moveFocus) {
+    if (name === 'projects') {
+      window.location.replace($('.tabs a[data-tab="projects"]').href);
+      return;
+    }
     screens.forEach(function (s) { s.classList.toggle('is-active', s.getAttribute('data-screen') === name); });
     body.setAttribute('data-screen', name);
     tabs.forEach(function (a) {
@@ -404,10 +404,7 @@
     doc.title = name === 'title' || !titles[name] ? baseTitle : titles[name] + ' | ' + baseTitle;
     window.scrollTo(0, 0);
 
-    var list = [{ keys: ['←', '→'], label: 'Switch Screen' }];
-    if (name === 'projects') list.push({ keys: ['↑', '↓'], label: 'Select Project' });
-    list.push({ keys: ['Esc'], label: 'Title Screen' });
-    setHints(list);
+    setHints([{ keys: ['←', '→'], label: 'Switch Screen' }, { keys: ['Esc'], label: 'Title Screen' }]);
 
     if (name === 'about') dialogue.start();
     scene.show(sceneFor[name] || name);
@@ -450,7 +447,7 @@
         if (e.key === 'ArrowDown') { setCursor(cursor + 1, true); e.preventDefault(); }
         else if (e.key === 'ArrowUp') { setCursor(cursor - 1, true); e.preventDefault(); }
         else if (e.key === 'Enter' && (!doc.activeElement || doc.activeElement === body)) {
-          window.location.hash = menu[cursor].getAttribute('href');
+          menu[cursor].click();
           e.preventDefault();
         }
         return;
@@ -461,10 +458,6 @@
       else if (e.key === 'ArrowLeft' && at > 0) { window.location.hash = '#' + hub[at - 1]; e.preventDefault(); }
       else if (e.key === 'Escape') { window.location.hash = '#title'; e.preventDefault(); }
       else if (/^[1-9]$/.test(e.key) && hub[Number(e.key) - 1]) { window.location.hash = '#' + hub[Number(e.key) - 1]; e.preventDefault(); }
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        var log = activeProjectLog();
-        if (log) { log.move(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); }
-      }
     });
 
     show(screenFromHash() || 'title', false);

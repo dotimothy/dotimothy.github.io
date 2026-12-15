@@ -26,7 +26,9 @@ const categoryPhotos = {
   hardware: 'thedolab', web: 'thedolab', community: 'mentor',
 };
 const projects = (window.PROJECTS ?? []).map(project => [
-  project.title, project.blurb, project.live ?? project.repo, project.live ? 'Open Project' : 'View Source',
+  project.title,
+  project.blurb + (project.collaborators?.length ? ` Built with ${project.collaborators.join(', ')}.` : ''),
+  project.live ?? project.repo, project.live ? 'Open Project' : 'View Source',
   project.img ? '../portfolio/images/projects/' + project.img : '../assets/game/img/album/' + (categoryPhotos[project.cat] ?? 'thedolab') + '.jpg',
 ]);
 export const exhibits = { about, experience, projects, interests, contact };

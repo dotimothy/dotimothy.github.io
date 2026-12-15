@@ -1,6 +1,6 @@
 /*
  * Project data for timothydo.me
- * Used by the main page (featured projects) and portfolio/index.html (all projects).
+ * Used by the portfolio catalog, 3D portfolio, and homepage chat.
  *
  * To add a project, copy one entry and edit it:
  *   id        unique, lowercase, used in links like portfolio/#project-my-project
@@ -9,10 +9,10 @@
  *   year      year the project started
  *   blurb     one or two plain sentences
  *   tags      short list of tools or techniques
+ *   collaborators  optional list of credited teammates
  *   img       file in portfolio/images/projects/ (800x450 JPG), or null for the category artwork
  *   live      optional link to a demo or project page, with liveLabel for the button text
  *   repo      optional link to the source
- *   featured  true to also show it on the main page
  */
 window.PROJECT_CATEGORIES = [
   { key: 'edge',      label: 'Edge AI',              icon: 'chip',    blurb: 'On-device AI for the SiMa.ai Modalix' },
@@ -27,7 +27,7 @@ window.PROJECT_CATEGORIES = [
 window.PROJECTS = [
   /* ---------- Edge AI on SiMa.ai Modalix ---------- */
   {
-    id: 'neat-genai-studio', title: 'Neat GenAI Studio', cat: 'edge', year: 2026, featured: true,
+    id: 'neat-genai-studio', title: 'Neat GenAI Studio', cat: 'edge', year: 2026,
     blurb: 'An on-device GenAI studio for the SiMa.ai Modalix. Chat with language and vision-language models, load new ones from Hugging Face without restarting, transcribe speech with Whisper, hear replies spoken back, and search local documents with RAG.',
     tags: ['Python', 'LLM', 'VLM', 'Whisper', 'RAG', 'Text to Speech'],
     img: 'neat-genai-studio.jpg',
@@ -35,7 +35,7 @@ window.PROJECTS = [
     repo: 'https://github.com/dotimothy/neat-genai-studio'
   },
   {
-    id: 'neat-decision-studio', title: 'Neat Decision Studio', cat: 'edge', year: 2026, featured: true,
+    id: 'neat-decision-studio', title: 'Neat Decision Studio', cat: 'edge', year: 2026,
     blurb: 'Compiles Laya “System 1” decision models for the Modalix MLA and runs them through a standalone C++ runtime. The web app answers a yes-or-no projection again on every keystroke, in about 19 ms per decision, and plays eight games in real time.',
     tags: ['Python', 'C++', 'Laya', 'Model Compilation'],
     img: 'neat-decision-studio.jpg',
@@ -43,14 +43,14 @@ window.PROJECTS = [
     repo: 'https://github.com/dotimothy/neat-decision-studio'
   },
   {
-    id: 'neat-dino-studio', title: 'Neat DINO Studio', cat: 'edge', year: 2026, featured: true,
+    id: 'neat-dino-studio', title: 'Neat DINO Studio', cat: 'edge', year: 2026,
     blurb: 'Open-vocabulary object detection with Grounding DINO on the Modalix MLA. Type or say what to find and get boxes from a photo or a live webcam; Whisper and a small language model turn a spoken request into a prompt.',
     tags: ['Python', 'Grounding DINO', 'Whisper', 'Open-Vocabulary Detection'],
     img: 'neat-dino-studio.jpg',
     repo: 'https://github.com/dotimothy/neat-dino-studio'
   },
   {
-    id: 'neat-change-studio', title: 'Neat Change Studio', cat: 'edge', year: 2026, featured: true,
+    id: 'neat-change-studio', title: 'Neat Change Studio', cat: 'edge', year: 2026,
     blurb: 'Before-and-after change detection on the Modalix MLA, with a web demo. Choose CYWS, trained for change detection; DINOv2, zero-shot; or C-3PO, trained change segmentation.',
     tags: ['Python', 'CYWS', 'DINOv2', 'Flask'],
     img: 'neat-change-studio.jpg',
@@ -89,22 +89,25 @@ window.PROJECTS = [
   /* ---------- Hackathons ---------- */
   {
     id: 'recoup', title: 'Recoup', cat: 'hack', year: 2026,
-    blurb: 'A personal finance agent built with Scarlet Zhan at the Personal Agents Hackathon. In the demo, Recoup cancels a simulated gym membership after approval, then checks the merchant’s account before recording estimated annual savings.',
+    blurb: 'A personal finance agent built for the Personal Agents Hackathon. In the demo, Recoup cancels a simulated gym membership after approval, then checks the merchant’s account before recording estimated annual savings.',
+    collaborators: ['Scarlet Zhan'],
     tags: ['Python', 'OpenAI', 'WhatsApp', 'Browser Automation'],
     img: 'recoup.jpg',
     live: 'https://timothydo.me/personal-agents-hackathon/', liveLabel: 'Open Project Page',
     repo: 'https://github.com/dotimothy/personal-agents-hackathon'
   },
   {
-    id: 'dispatchiq', title: 'DispatchIQ', cat: 'hack', year: 2026, featured: true,
+    id: 'dispatchiq', title: 'DispatchIQ', cat: 'hack', year: 2026,
     blurb: 'Multilingual call documentation support for emergency dispatchers, built for SpeedHacks 2026. Local models transcribe and translate the call, then suggest each form field with a confidence score and the quote it came from. A human approves everything.',
+    collaborators: ['Abraham Sameer', 'Geoffrey (Shihao Ju)'],
     tags: ['Python', 'Whisper', 'Laya', 'Piper TTS'],
     img: 'dispatchiq.jpg',
     repo: 'https://github.com/dotimothy/speedrun-hacks-26'
   },
   {
-    id: 'playlattice', title: 'PlayLattice', cat: 'hack', year: 2026, featured: true,
+    id: 'playlattice', title: 'PlayLattice', cat: 'hack', year: 2026,
     blurb: 'An autonomous basketball clipping engine built for the YC Naive Hackathon. Local video analysis and a crew of agents select moments, prepare captions and create portrait prediction quizzes.',
+    collaborators: ['Sebastian Lee'],
     tags: ['Python', 'Video Analysis', 'Agents'],
     img: 'playlattice.jpg',
     live: 'https://playlattice-project.pages.dev', liveLabel: 'Open Project Site',
@@ -112,7 +115,8 @@ window.PROJECTS = [
   },
   {
     id: 'afterhello', title: 'AfterHello', cat: 'hack', year: 2026,
-    blurb: 'Built with a team for VexoHacks 2026. A Vexo Open band captures a conversation, and ending it creates a contact with the person’s name, company, role, notes and the promises you made.',
+    blurb: 'Built for VexoHacks 2026. A Vexo Open band captures a conversation, and ending it creates a contact with the person’s name, company, role, notes and the promises you made.',
+    collaborators: ['Raymond Mak'],
     tags: ['Python', 'Pipecat', 'Deepgram'],
     img: 'afterhello.jpg',
     repo: 'https://github.com/raymondymmak/vexo-hacks'
@@ -120,6 +124,7 @@ window.PROJECTS = [
   {
     id: 'gratition', title: 'Gratition', cat: 'hack', year: 2020,
     blurb: 'A mental health check-in web app from the Cisco Webex Hackathon 2020. It asks about your day and answers with a spoken message, with adjustable voice and lighting.',
+    collaborators: ['Alex Wang', 'Christina Wong', 'Wilson Nguyen', 'Jason Vu'],
     tags: ['HTML', 'CSS', 'JavaScript', 'Speech Synthesis'],
     img: 'gratition.jpg',
     live: 'https://timothydo.me/gratition/', liveLabel: 'Open the App',
@@ -128,6 +133,7 @@ window.PROJECTS = [
   {
     id: 'hacknerd-schedule', title: 'Hacknerds Schedule', cat: 'hack', year: 2019,
     blurb: 'My first hackathon project: a Java schedule program written at MVHacks II.',
+    collaborators: ['Evan Alekseyev', 'Ria R'],
     tags: ['Java'],
     img: null,
     repo: 'https://github.com/dotimothy/HacknerdSchedule'
@@ -135,7 +141,7 @@ window.PROJECTS = [
 
   /* ---------- Research and ML ---------- */
   {
-    id: 'ruhuman', title: 'RuHuman', cat: 'research', year: 2023, featured: true,
+    id: 'ruhuman', title: 'RuHuman', cat: 'research', year: 2023,
     blurb: 'A multimodal audio verification system that decides whether speech comes from a live human or an audio deepfake, evaluated with the ASVspoof 2021 metrics. Built for ECE 202A Embedded Systems at UCLA.',
     tags: ['Python', 'Audio Deepfake Detection', 'ASVspoof'],
     img: 'ruhuman.jpg',
@@ -143,7 +149,7 @@ window.PROJECTS = [
     repo: 'https://github.com/dotimothy/RuHuman'
   },
   {
-    id: 'thedopro', title: 'The Do-Pro', cat: 'research', year: 2022, featured: true,
+    id: 'thedopro', title: 'The Do-Pro', cat: 'research', year: 2022,
     blurb: 'A simplistic stereo-vision camera, and my UC Irvine senior design project for 2022–2023. I led a team of four under Professor Glenn Healey.',
     tags: ['Python', 'Stereo Vision', 'Disparity Mapping'],
     img: 'thedopro.jpg',
@@ -211,7 +217,7 @@ window.PROJECTS = [
 
   /* ---------- Imaging and astronomy ---------- */
   {
-    id: 'thedoshoots', title: 'TheDoShoots', cat: 'imaging', year: 2025, featured: true,
+    id: 'thedoshoots', title: 'TheDoShoots', cat: 'imaging', year: 2025,
     blurb: 'My photography portfolio. Scripts build each gallery page from a template, and a small Flask tool makes it easier to edit image EXIF data.',
     tags: ['Python', 'Flask', 'HTML'],
     img: 'thedoshoots.jpg',
@@ -350,7 +356,7 @@ window.PROJECTS = [
 
   /* ---------- Web and games ---------- */
   {
-    id: 'humansvsbugs', title: 'HumansVsBugs', cat: 'web', year: 2026, featured: true,
+    id: 'humansvsbugs', title: 'HumansVsBugs', cat: 'web', year: 2026,
     blurb: 'A browser tower defense game with procedural Three.js graphics and synthesized audio. Defend sleeping humans, lead an infestation against a CPU, or experiment in Sandbox.',
     tags: ['JavaScript', 'Three.js', 'Web Audio'],
     img: 'humansvsbugs.jpg',
