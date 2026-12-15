@@ -83,7 +83,7 @@ window.PROJECTS = [
     blurb: 'Robot policy compilation and deployment for the SiMa.ai Modalix, with the ACT, SmolVLA and GR00T training stacks.',
     tags: ['Python', 'Robot Policies', 'ACT', 'SmolVLA', 'GR00T'],
     img: null,
-    repo: 'https://github.com/dotimothy/SiMaSandbox'
+    repo: 'https://github.com/sima-neat/polima'
   },
 
   /* ---------- Hackathons ---------- */
@@ -116,9 +116,10 @@ window.PROJECTS = [
   {
     id: 'afterhello', title: 'AfterHello', cat: 'hack', year: 2026,
     blurb: 'Built for VexoHacks 2026. A Vexo Open band captures a conversation, and ending it creates a contact with the person’s name, company, role, notes and the promises you made.',
-    collaborators: ['Raymond Mak'],
+    collaborators: ['Raymond Mak', 'Vasu Ganesa', 'Akimbek Khamitov'],
     tags: ['Python', 'Pipecat', 'Deepgram'],
     img: 'afterhello.jpg',
+    live: 'https://devpost.com/software/afterhello', liveLabel: 'View Devpost Submission',
     repo: 'https://github.com/raymondymmak/vexo-hacks'
   },
   {
