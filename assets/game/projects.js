@@ -229,7 +229,7 @@ window.PROJECTS = [
   /* ---------- Imaging and astronomy ---------- */
   {
     id: 'thedopixel', title: 'TheDoPixel', cat: 'imaging', year: 2026,
-    blurb: 'A self-hosted media relay that moves photos, RAW images and videos from server folders to a Google Pixel, then tracks each file through to Google Photos without deleting the originals.',
+    blurb: 'A self-hosted relay for unlimited Google Photos backup through an eligible Pixel, with Original quality on the first-generation Pixel. It transfers photos, RAW images and videos from your server and tracks each backup while keeping the originals.',
     tags: ['Python', 'Android', 'ADB'],
     img: 'thedopixel.jpg',
     live: 'https://timothydo.me/TheDoPixel/', liveLabel: 'Open Project Page',
