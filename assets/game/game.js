@@ -221,7 +221,7 @@
     function detailHtml(q) {
       var c = catBy[q.cat] || {};
       var art = q.img
-        ? '<div class="pl-art"><img src="' + esc(imgBase + q.img) + '" alt="" width="800" height="450" loading="lazy"></div>'
+        ? '<div class="pl-art"><img src="' + esc(imgBase + q.img) + '" alt="' + esc(q.imgAlt || '') + '" width="800" height="450" loading="lazy"></div>'
         : '<div class="pl-art pl-art--empty">' + icon(c.icon || 'star') + '</div>';
       var actions = '';
       var credits = q.collaborators && q.collaborators.length

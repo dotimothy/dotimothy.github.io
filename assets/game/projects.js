@@ -11,6 +11,7 @@
  *   tags      short list of tools or techniques
  *   collaborators  optional list of credited teammates
  *   img       file in portfolio/images/projects/ (800x450 JPG), or null for the category artwork
+ *   imgAlt    optional description for project artwork that conveys information
  *   live      optional link to a demo or project page, with liveLabel for the button text
  *   repo      optional link to the source
  */
@@ -80,9 +81,10 @@ window.PROJECTS = [
   },
   {
     id: 'polima', title: 'PoLiMa', cat: 'edge', year: 2026,
-    blurb: 'Robot policy compilation and deployment for the SiMa.ai Modalix, with the ACT, SmolVLA and GR00T training stacks.',
-    tags: ['Python', 'Robot Policies', 'ACT', 'SmolVLA', 'GR00T'],
-    img: null,
+    blurb: 'Compiles trained robot policies for the SiMa.ai Modalix DevKit and runs them to control an SO-101 robot arm.',
+    tags: ['Python', 'Robot Policies', 'ACT', 'GR00T', 'Pi0.5'],
+    img: 'polima.jpg',
+    imgAlt: 'PoLiMa compiles a trained checkpoint into a bundle on the build host, deploys it to a Modalix DevKit, and runs the policy to control an SO-101 robot arm.',
     repo: 'https://github.com/sima-neat/polima'
   },
 
@@ -226,6 +228,14 @@ window.PROJECTS = [
 
   /* ---------- Imaging and astronomy ---------- */
   {
+    id: 'thedopixel', title: 'TheDoPixel', cat: 'imaging', year: 2026,
+    blurb: 'A self-hosted media relay that moves photos, RAW images and videos from server folders to a Google Pixel, then tracks each file through to Google Photos without deleting the originals.',
+    tags: ['Python', 'Android', 'ADB'],
+    img: 'thedopixel.jpg',
+    live: 'https://timothydo.me/TheDoPixel/', liveLabel: 'Open Project Page',
+    repo: 'https://github.com/dotimothy/TheDoPixel'
+  },
+  {
     id: 'thedoshoots', title: 'TheDoShoots', cat: 'imaging', year: 2025,
     blurb: 'My photography portfolio. Scripts build each gallery page from a template, and a small Flask tool makes it easier to edit image EXIF data.',
     tags: ['Python', 'Flask', 'HTML'],
@@ -262,13 +272,6 @@ window.PROJECTS = [
     tags: ['ESP32', 'Arduino'],
     img: 'remoteshutter.jpg',
     repo: 'https://github.com/dotimothy/RemoteShutter'
-  },
-  {
-    id: 'thedopixel', title: 'TheDoPixel', cat: 'imaging', year: 2026,
-    blurb: 'A self-hosted media relay that moves photos, RAW images and videos from server folders to a Google Pixel, then tracks each file through to Google Photos without deleting the originals.',
-    tags: ['Python', 'Android', 'ADB'],
-    img: null,
-    repo: 'https://github.com/dotimothy/TheDoPixel'
   },
   {
     id: 'photolab-js', title: 'PhotoLab JS', cat: 'imaging', year: 2020,
