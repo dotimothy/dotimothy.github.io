@@ -16,10 +16,10 @@
  *   repo      optional link to the source
  */
 window.PROJECT_CATEGORIES = [
+  { key: 'imaging',   label: 'Imaging and Astronomy', icon: 'camera', blurb: 'Photography, image processing and the night sky' },
   { key: 'edge',      label: 'Edge AI',              icon: 'chip',    blurb: 'On-device AI for the SiMa.ai Modalix' },
   { key: 'hack',      label: 'Hackathons',           icon: 'bolt',    blurb: 'Built against the clock' },
   { key: 'research',  label: 'Research and ML',      icon: 'flask',   blurb: 'Coursework, research and model experiments' },
-  { key: 'imaging',   label: 'Imaging and Astronomy', icon: 'camera', blurb: 'Photography, image processing and the night sky' },
   { key: 'hardware',  label: 'Hardware',             icon: 'wave',    blurb: 'Raspberry Pi, Arduino, ESP32 and signal processing' },
   { key: 'web',       label: 'Web and Games',        icon: 'gamepad', blurb: 'Browser apps, games and homelab tools' },
   { key: 'community', label: 'Community',            icon: 'people',  blurb: 'Sites and apps made for schools, clubs and neighbors' }
